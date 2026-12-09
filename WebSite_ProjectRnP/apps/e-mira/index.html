@@ -3112,6 +3112,14 @@ ul {
   z-index: 130;
 }
 
+#resetPasswordModal {
+  z-index: 135;
+}
+
+.modal-reset-password {
+  max-width: 480px;
+}
+
 .password-once-box {
   display: flex;
   flex-direction: column;
@@ -9678,6 +9686,48 @@ body[data-role="user"] [data-worker-create] {
     </div>
   </div>
 
+  <!-- ================= RESET PASSWORD ================= -->
+  <div class="modal-backdrop" id="resetPasswordModal" aria-hidden="true">
+    <div class="modal modal-settings modal-reset-password" role="dialog" aria-modal="true" aria-labelledby="resetPasswordTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">KEAMANAN AKUN</span>
+          <h2 id="resetPasswordTitle">Atur Password</h2>
+          <p id="resetPasswordTarget">Atur password baru untuk akun ini.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Tutup atur password">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="resetPasswordForm" novalidate>
+        <div class="modal-body">
+          <div class="form-alert" id="resetPasswordAlert" role="alert" hidden></div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="resetPasswordValue">Password baru <span class="required">*</span></label>
+              <input type="password" id="resetPasswordValue" maxlength="80" autocomplete="new-password" placeholder="Minimal 6 karakter">
+            </div>
+            <div class="field full">
+              <label for="resetPasswordConfirm">Konfirmasi password baru <span class="required">*</span></label>
+              <input type="password" id="resetPasswordConfirm" maxlength="80" autocomplete="new-password" placeholder="Ulangi password baru">
+            </div>
+          </div>
+          <div class="settings-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+            <span>Password lama tidak dapat ditampilkan. Password baru akan menggantikan password lama dan ditampilkan satu kali untuk disalin.</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="modal-foot-note">Super User</span>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Batal</button>
+            <button type="submit" class="btn btn-primary" id="resetPasswordSubmit">Simpan Password</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= ONE-TIME PASSWORD ================= -->
   <div class="modal-backdrop" id="passwordOnceModal" aria-hidden="true">
     <div class="modal modal-confirm modal-password-once" role="dialog" aria-modal="true" aria-labelledby="passwordOnceTitle" aria-describedby="passwordOnceText">
@@ -10072,6 +10122,7 @@ let idleLoggingOut = false;
 let idleListenersBound = false;
 let passwordOnceSecret = '';
 let passwordOnceCopyTimer = null;
+let resetPasswordUserId = '';
 
 const cloud = (() => {
   try {
@@ -16251,6 +16302,12 @@ function handleDocumentClick(event) {
     return;
   }
 
+  const resetPassword = event.target.closest('[data-reset-password]');
+  if (resetPassword) {
+    openResetPassword(resetPassword.dataset.resetPassword);
+    return;
+  }
+
   const revealPassword = event.target.closest('[data-reveal-password]');
   if (revealPassword) {
     toggleRevealPassword(revealPassword.dataset.revealPassword, revealPassword);
@@ -17204,9 +17261,16 @@ function clearPasswordOnce() {
   }
 }
 
-function showPasswordOnce(name, username, password) {
+function showPasswordOnce(name, username, password, context = 'created') {
   if (!password) return;
+  window.clearTimeout(passwordOnceCopyTimer);
   passwordOnceSecret = String(password);
+  const titleEl = document.getElementById('passwordOnceTitle');
+  const textEl = document.getElementById('passwordOnceText');
+  if (titleEl) titleEl.textContent = context === 'reset' ? 'Password Berhasil Diubah' : 'Akun Berhasil Dibuat';
+  if (textEl) textEl.textContent = context === 'reset'
+    ? 'Salin password baru ini sekarang. Password hanya ditampilkan satu kali.'
+    : 'Salin password ini sekarang. Password hanya ditampilkan satu kali.';
   const usernameEl = document.getElementById('passwordOnceUsername');
   const valueEl = document.getElementById('passwordOnceValue');
   const button = document.getElementById('copyPasswordOnceBtn');
@@ -17251,6 +17315,99 @@ function bindPasswordOnceModal() {
   new MutationObserver(() => {
     if (!modal.classList.contains('open')) clearPasswordOnce();
   }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+  const resetModal = document.getElementById('resetPasswordModal');
+  if (resetModal && resetModal.dataset.bound !== '1') {
+    resetModal.dataset.bound = '1';
+    new MutationObserver(() => {
+      if (resetModal.classList.contains('open')) return;
+      document.getElementById('resetPasswordForm')?.reset();
+      const resetAlert = document.getElementById('resetPasswordAlert');
+      if (resetAlert) {
+        resetAlert.hidden = true;
+        resetAlert.textContent = '';
+      }
+      resetPasswordUserId = '';
+    }).observe(resetModal, { attributes: true, attributeFilter: ['class'] });
+  }
+}
+
+function openResetPassword(userId) {
+  if (!isSuperUser()) {
+    showToast('Akses terbatas', 'Hanya Super User yang dapat mengatur password akun.', 'warning');
+    return;
+  }
+  const user = appUsers.find((item) => item.id === userId);
+  if (!user) return;
+  resetPasswordUserId = user.id;
+  const target = document.getElementById('resetPasswordTarget');
+  const alert = document.getElementById('resetPasswordAlert');
+  if (target) target.textContent = `${user.name} · @${user.username}`;
+  if (alert) {
+    alert.hidden = true;
+    alert.textContent = '';
+  }
+  document.getElementById('resetPasswordForm')?.reset();
+  document.querySelectorAll('#resetPasswordForm .invalid').forEach((element) => element.classList.remove('invalid'));
+  openModal('resetPasswordModal');
+  window.setTimeout(() => document.getElementById('resetPasswordValue')?.focus(), 80);
+}
+
+async function saveResetPassword(event) {
+  event.preventDefault();
+  if (!isSuperUser() || !cloud) {
+    showToast('Akses terbatas', 'Hanya Super User yang dapat mengatur password akun.', 'warning');
+    return;
+  }
+  const user = appUsers.find((item) => item.id === resetPasswordUserId);
+  if (!user) return;
+  const password = document.getElementById('resetPasswordValue')?.value || '';
+  const confirm = document.getElementById('resetPasswordConfirm')?.value || '';
+  const alert = document.getElementById('resetPasswordAlert');
+  const submit = document.getElementById('resetPasswordSubmit');
+  const errors = [];
+
+  document.querySelectorAll('#resetPasswordForm .invalid').forEach((element) => element.classList.remove('invalid'));
+  if (alert) {
+    alert.hidden = true;
+    alert.textContent = '';
+  }
+  if (password.length < 6) errors.push({ field: 'resetPasswordValue', message: 'Password baru minimal 6 karakter.' });
+  if (password !== confirm) errors.push({ field: 'resetPasswordConfirm', message: 'Konfirmasi password baru tidak sama.' });
+  if (errors.length) {
+    errors.forEach((error) => document.getElementById(error.field)?.classList.add('invalid'));
+    if (alert) {
+      alert.hidden = false;
+      alert.innerHTML = `<strong>Periksa password:</strong><br>${errors.map((error) => `• ${esc(error.message)}`).join('<br>')}`;
+    }
+    return;
+  }
+
+  if (submit) submit.disabled = true;
+  try {
+    const { error } = await cloud.rpc('reset_emira_password', {
+      target_id: user.id,
+      new_password: password
+    });
+    if (error) {
+      const hint = /function|schema cache|does not exist/i.test(error.message || '')
+        ? 'Fungsi reset password belum dipasang. Jalankan supabase/reset-password.sql di Supabase.'
+        : (error.message || 'Periksa koneksi lalu coba lagi.');
+      throw new Error(hint);
+    }
+    closeModal('resetPasswordModal');
+    document.getElementById('resetPasswordForm')?.reset();
+    showPasswordOnce(user.name, user.username, password, 'reset');
+    showToast('Password diperbarui', `Password ${user.name} berhasil diganti. Salin sekarang sebelum jendela ditutup.`, 'success');
+  } catch (error) {
+    console.error('e-MIRA: password akun tidak dapat diatur.', error);
+    if (alert) {
+      alert.hidden = false;
+      alert.innerHTML = `<strong>Password tidak tersimpan.</strong><br>${esc(error.message || 'Periksa koneksi lalu coba lagi.')}`;
+    }
+  } finally {
+    if (submit) submit.disabled = false;
+  }
 }
 
 async function handleLogin(event) {
@@ -17996,6 +18153,7 @@ function renderUsers() {
           ${superUser ? '<th class="worker-check-cell"><input type="checkbox" id="userSelectAll" aria-label="Pilih semua akun lain"></th>' : ''}
           <th>Nama</th>
           <th>Username</th>
+          ${superUser ? '<th>Password</th>' : ''}
           <th>Tipe</th>
           <th>Status</th>
           <th>Diperbarui</th>
@@ -18016,6 +18174,11 @@ function renderUsers() {
                 ${user.email ? `<span class="user-contact">${esc(user.email)}</span>` : ''}
               </td>
               <td>${esc(user.username)}</td>
+              ${superUser ? `
+              <td class="password-cell">
+                <span class="password-value">••••••</span>
+                <button type="button" class="password-reveal" data-reset-password="${esc(user.id)}" title="Atur password" aria-label="Atur password ${esc(user.name)}">${icon('i-eye')}</button>
+              </td>` : ''}
               <td><span class="role-badge is-${user.role}">${esc(roleLabel(user.role))}</span></td>
               <td><span class="user-status is-${user.status}">${user.status === 'active' ? 'Aktif' : 'Nonaktif'}</span></td>
               <td>${esc(formatDateTime(user.updatedAt || user.createdAt))}</td>
@@ -18442,6 +18605,7 @@ function bindLoginEvents() {
   });
   document.getElementById('idleLogoutBtn')?.addEventListener('click', () => performIdleLogout());
   bindPasswordOnceModal();
+  document.getElementById('resetPasswordForm')?.addEventListener('submit', saveResetPassword);
   document.getElementById('editMyAccountBtn')?.addEventListener('click', openMyAccountModal);
   document.getElementById('myAccountForm')?.addEventListener('submit', saveMyAccount);
   document.getElementById('addRoomBtn')?.addEventListener('click', () => openRoomEditor());
