@@ -3104,6 +3104,26 @@ ul {
   text-align: center;
 }
 
+#idleModal {
+  z-index: 120;
+}
+
+.modal-idle {
+  max-width: 460px;
+}
+
+.idle-countdown {
+  display: inline-block;
+  min-width: 2ch;
+  color: var(--red);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.modal-idle .confirm-actions {
+  margin-top: 18px;
+}
+
 .modal-head {
   display: flex;
   align-items: flex-start;
@@ -9601,6 +9621,24 @@ body[data-role="user"] [data-worker-create] {
     </div>
   </div>
 
+  <!-- ================= IDLE TIMEOUT ================= -->
+  <div class="modal-backdrop" id="idleModal" aria-hidden="true">
+    <div class="modal modal-confirm modal-idle" role="alertdialog" aria-modal="true" aria-labelledby="idleModalTitle" aria-describedby="idleModalText">
+      <div class="confirm-icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+      </div>
+      <h2 id="idleModalTitle">Sesi Akan Berakhir</h2>
+      <p id="idleModalText">
+        Tidak ada aktivitas selama beberapa waktu. Anda akan keluar otomatis dalam
+        <strong class="idle-countdown" id="idleCountdown">60</strong> detik.
+      </p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-secondary" id="idleStayBtn">Tetap Masuk</button>
+        <button type="button" class="btn btn-danger" id="idleLogoutBtn">Keluar Sekarang</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
 
   <!-- ================= ICON SPRITE ================= -->
@@ -9932,6 +9970,20 @@ let appUsers = [];
 let currentUser = null;
 let appStarted = false;
 let authReady = false;
+
+const IDLE_TIMEOUT_MINUTES = 30;
+const IDLE_WARNING_SECONDS = 60;
+const IDLE_TIMEOUT_MS = IDLE_TIMEOUT_MINUTES * 60 * 1000;
+const IDLE_WARNING_MS = IDLE_WARNING_SECONDS * 1000;
+const IDLE_ACTIVITY_KEY = 'emira_last_activity_v1';
+const IDLE_CHECK_INTERVAL_MS = 5000;
+let idleLastActivity = Date.now();
+let idleLastPersisted = 0;
+let idleTimer = null;
+let idleCountdownTimer = null;
+let idleWarningOpen = false;
+let idleLoggingOut = false;
+let idleListenersBound = false;
 
 const cloud = (() => {
   try {
@@ -16076,6 +16128,8 @@ function bindEvents() {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
+      // Dialog idle harus dijawab lewat tombolnya, bukan ditutup dengan Escape.
+      if (document.getElementById('idleModal')?.classList.contains('open')) return;
       const openModals = document.querySelectorAll('.modal-backdrop.open');
       if (openModals.length) {
         closeModal(openModals[openModals.length - 1]);
@@ -16899,6 +16953,153 @@ function teardownCloudSync() {
   }
 }
 
+function readIdleTimestamp() {
+  try {
+    const value = Number(window.localStorage.getItem(IDLE_ACTIVITY_KEY));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function writeIdleTimestamp(value = idleLastActivity) {
+  try {
+    if (value > 0) window.localStorage.setItem(IDLE_ACTIVITY_KEY, String(value));
+  } catch (error) {
+    // localStorage dapat diblokir; timer tetap berjalan di memori.
+  }
+}
+
+function isIdleSessionExpired() {
+  const saved = readIdleTimestamp();
+  return saved > 0 && Date.now() - saved >= IDLE_TIMEOUT_MS;
+}
+
+function markIdleActivity() {
+  if (!currentUser || idleLoggingOut) return;
+  // Saat dialog peringatan tampil, hanya tombol "Tetap Masuk" yang boleh
+  // memperpanjang sesi agar klik "Keluar Sekarang" tidak salah ter-reset.
+  if (idleWarningOpen) return;
+  const now = Date.now();
+  idleLastActivity = now;
+  if (now - idleLastPersisted > 12000) {
+    writeIdleTimestamp(now);
+    idleLastPersisted = now;
+  }
+}
+
+function bindIdleEvents() {
+  if (idleListenersBound) return;
+  idleListenersBound = true;
+  const passive = { passive: true };
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'].forEach((name) => {
+    document.addEventListener(name, markIdleActivity, passive);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      // Simpan waktu aktivitas terakhir, bukan waktu tab disembunyikan.
+      writeIdleTimestamp(idleLastActivity);
+      return;
+    }
+    if (!currentUser || idleLoggingOut) return;
+    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= IDLE_TIMEOUT_MS) {
+      performIdleLogout();
+      return;
+    }
+    checkIdleState();
+  });
+  window.addEventListener('focus', () => {
+    if (!currentUser || idleLoggingOut) return;
+    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= IDLE_TIMEOUT_MS) {
+      performIdleLogout();
+    }
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== IDLE_ACTIVITY_KEY || !currentUser || idleLoggingOut) return;
+    if (event.newValue === null) {
+      // Tab lain sudah logout; samakan status di tab ini.
+      stopIdleWatcher();
+      currentUser = null;
+      closeAllModals();
+      showLogin('Sesi berakhir karena tidak ada aktivitas.');
+      return;
+    }
+    const timestamp = Number(event.newValue);
+    if (!Number.isFinite(timestamp) || timestamp <= idleLastActivity) return;
+    idleLastActivity = timestamp;
+    idleLastPersisted = timestamp;
+    if (idleWarningOpen) hideIdleWarning();
+  });
+}
+
+function startIdleWatcher() {
+  if (!currentUser) return;
+  bindIdleEvents();
+  idleLoggingOut = false;
+  idleWarningOpen = false;
+  idleLastActivity = Date.now();
+  idleLastPersisted = idleLastActivity;
+  writeIdleTimestamp(idleLastActivity);
+  window.clearInterval(idleTimer);
+  idleTimer = window.setInterval(checkIdleState, IDLE_CHECK_INTERVAL_MS);
+}
+
+function stopIdleWatcher() {
+  window.clearInterval(idleTimer);
+  window.clearInterval(idleCountdownTimer);
+  idleTimer = null;
+  idleCountdownTimer = null;
+  if (idleWarningOpen) {
+    idleWarningOpen = false;
+    closeModal('idleModal');
+  }
+}
+
+function showIdleWarning() {
+  if (idleWarningOpen || !currentUser || idleLoggingOut) return;
+  idleWarningOpen = true;
+  const countdown = document.getElementById('idleCountdown');
+  const render = () => {
+    const remaining = Math.max(0, Math.ceil((idleLastActivity + IDLE_TIMEOUT_MS - Date.now()) / 1000));
+    if (countdown) countdown.textContent = String(remaining);
+    if (remaining <= 0) {
+      performIdleLogout();
+    }
+  };
+  render();
+  openModal('idleModal');
+  window.clearInterval(idleCountdownTimer);
+  idleCountdownTimer = window.setInterval(render, 1000);
+}
+
+function hideIdleWarning() {
+  window.clearInterval(idleCountdownTimer);
+  idleCountdownTimer = null;
+  if (!idleWarningOpen) return;
+  idleWarningOpen = false;
+  closeModal('idleModal');
+}
+
+function checkIdleState() {
+  if (!currentUser || idleLoggingOut) return;
+  const elapsed = Date.now() - idleLastActivity;
+  if (elapsed >= IDLE_TIMEOUT_MS) {
+    performIdleLogout();
+    return;
+  }
+  if (elapsed >= IDLE_TIMEOUT_MS - IDLE_WARNING_MS) {
+    showIdleWarning();
+  }
+}
+
+async function performIdleLogout() {
+  if (idleLoggingOut) return;
+  idleLoggingOut = true;
+  hideIdleWarning();
+  stopIdleWatcher();
+  await logout(`Sesi berakhir karena tidak ada aktivitas selama ${IDLE_TIMEOUT_MINUTES} menit.`);
+}
+
 async function handleLogin(event) {
   event.preventDefault();
   if (!authReady) {
@@ -16973,7 +17174,9 @@ async function handleLogin(event) {
   }
 }
 
-async function logout() {
+async function logout(reason = 'Anda telah keluar dari e-MIRA.') {
+  stopIdleWatcher();
+  try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
   teardownCloudSync();
   try {
     await cloud?.auth.signOut();
@@ -16982,7 +17185,7 @@ async function logout() {
   }
   currentUser = null;
   closeAllModals();
-  showLogin('Anda telah keluar dari e-MIRA.');
+  showLogin(reason);
 }
 
 async function startApp() {
@@ -17001,6 +17204,7 @@ async function startApp() {
   updateAdminDisplay();
   applyRolePermissions();
   applyRoute();
+  startIdleWatcher();
 }
 
 function loadHomePageUrl() {
@@ -18041,7 +18245,7 @@ async function saveUser(event) {
 
 function bindLoginEvents() {
   document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
-  document.getElementById('logoutButton')?.addEventListener('click', logout);
+  document.getElementById('logoutButton')?.addEventListener('click', () => logout());
   document.getElementById('addUserBtn')?.addEventListener('click', () => openUserModal());
   document.getElementById('userForm')?.addEventListener('submit', saveUser);
   document.getElementById('userTable')?.addEventListener('change', (event) => {
@@ -18075,6 +18279,11 @@ function bindLoginEvents() {
   document.getElementById('fungsiForm')?.addEventListener('submit', saveFungsi);
   document.getElementById('roomForm')?.addEventListener('submit', saveRoomEditor);
   document.getElementById('myPasswordForm')?.addEventListener('submit', changeMyPassword);
+  document.getElementById('idleStayBtn')?.addEventListener('click', () => {
+    hideIdleWarning();
+    markIdleActivity();
+  });
+  document.getElementById('idleLogoutBtn')?.addEventListener('click', () => performIdleLogout());
   document.getElementById('editMyAccountBtn')?.addEventListener('click', openMyAccountModal);
   document.getElementById('myAccountForm')?.addEventListener('submit', saveMyAccount);
   document.getElementById('addRoomBtn')?.addEventListener('click', () => openRoomEditor());
@@ -18112,6 +18321,12 @@ async function bootstrapAuth() {
     if (session?.user) {
       const profile = await fetchProfileFromCloud(session.user.id);
       if (profile && profile.status === 'active') {
+        if (isIdleSessionExpired()) {
+          await cloud.auth.signOut();
+          try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
+          showLogin(`Sesi berakhir karena tidak ada aktivitas selama ${IDLE_TIMEOUT_MINUTES} menit.`);
+          return;
+        }
         currentUser = profile;
         try {
           appUsers = await fetchProfilesFromCloud();
