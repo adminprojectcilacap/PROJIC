@@ -8986,6 +8986,16 @@ body[data-role="user"] [data-worker-create] {
             <button type="button" class="btn btn-secondary btn-sm" data-data-action="notification-settings">Atur</button>
           </div>
           <div class="data-option" data-superuser-only>
+            <span class="data-option-icon is-blue">
+              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+            </span>
+            <div class="data-option-copy">
+              <strong>Auto logout</strong>
+              <p>Atur batas waktu tidak aktif dan peringatan sebelum sesi berakhir.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" data-data-action="idle-settings">Atur</button>
+          </div>
+          <div class="data-option" data-superuser-only>
             <span class="data-option-icon is-green">
               <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
             </span>
@@ -9403,6 +9413,66 @@ body[data-role="user"] [data-worker-create] {
           <div class="modal-actions">
             <button type="button" class="btn btn-ghost" data-close-modal>Batal</button>
             <button type="submit" class="btn btn-primary">Simpan Akun</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= IDLE SETTINGS ================= -->
+  <div class="modal-backdrop" id="idleSettingsModal" aria-hidden="true">
+    <div class="modal modal-settings modal-idle-settings" role="dialog" aria-modal="true" aria-labelledby="idleSettingsTitle">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">KEAMANAN SESI</span>
+          <h2 id="idleSettingsTitle">Auto Logout</h2>
+          <p>Atur batas waktu tidak aktif untuk seluruh perangkat.</p>
+        </div>
+        <button class="icon-btn" type="button" data-close-modal aria-label="Tutup pengaturan auto logout">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="idleSettingsForm" novalidate>
+        <div class="modal-body">
+          <div class="form-alert" id="idleSettingsAlert" role="alert" hidden></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="idleTimeoutSelect">Logout setelah tidak aktif</label>
+              <select id="idleTimeoutSelect">
+                <option value="5">5 menit</option>
+                <option value="10">10 menit</option>
+                <option value="15">15 menit</option>
+                <option value="20">20 menit</option>
+                <option value="30">30 menit</option>
+                <option value="45">45 menit</option>
+                <option value="60">1 jam</option>
+                <option value="90">1,5 jam</option>
+                <option value="120">2 jam</option>
+                <option value="180">3 jam</option>
+                <option value="240">4 jam</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="idleWarningSelect">Peringatan sebelum logout</label>
+              <select id="idleWarningSelect">
+                <option value="15">15 detik</option>
+                <option value="30">30 detik</option>
+                <option value="60">60 detik</option>
+                <option value="90">90 detik</option>
+                <option value="120">120 detik</option>
+              </select>
+            </div>
+          </div>
+          <div class="settings-note">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+            <span>Perubahan berlaku untuk semua perangkat yang memakai workspace ini. Peringatan harus lebih pendek daripada batas waktu logout.</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="modal-foot-note">Super User</span>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" data-close-modal>Batal</button>
+            <button type="submit" class="btn btn-primary" id="idleSettingsSubmit">Simpan Pengaturan</button>
           </div>
         </div>
       </form>
@@ -10107,12 +10177,19 @@ let currentUser = null;
 let appStarted = false;
 let authReady = false;
 
-const IDLE_TIMEOUT_MINUTES = 30;
-const IDLE_WARNING_SECONDS = 60;
-const IDLE_TIMEOUT_MS = IDLE_TIMEOUT_MINUTES * 60 * 1000;
-const IDLE_WARNING_MS = IDLE_WARNING_SECONDS * 1000;
+const DEFAULT_IDLE_TIMEOUT_MINUTES = 30;
+const DEFAULT_IDLE_WARNING_SECONDS = 60;
+const IDLE_SETTINGS_KEY = 'emira_idle_settings_v1';
 const IDLE_ACTIVITY_KEY = 'emira_last_activity_v1';
 const IDLE_CHECK_INTERVAL_MS = 5000;
+let idleTimeoutMinutes = DEFAULT_IDLE_TIMEOUT_MINUTES;
+let idleWarningSeconds = DEFAULT_IDLE_WARNING_SECONDS;
+let idleTimeoutMs = idleTimeoutMinutes * 60 * 1000;
+let idleWarningMs = idleWarningSeconds * 1000;
+let appSettings = {
+  idleTimeoutMinutes: idleTimeoutMinutes,
+  idleWarningSeconds: idleWarningSeconds
+};
 let idleLastActivity = Date.now();
 let idleLastPersisted = 0;
 let idleTimer = null;
@@ -14201,7 +14278,7 @@ function renderDataSummary() {
 }
 
 function askDataAction(action) {
-  if (!isSuperUser() && ['import', 'notification-settings', 'reset', 'clear', 'clear-workers'].includes(action)) {
+  if (!isSuperUser() && ['import', 'notification-settings', 'idle-settings', 'reset', 'clear', 'clear-workers'].includes(action)) {
     showToast('Akses terbatas', 'Fitur ini hanya tersedia untuk Super User.', 'warning');
     return;
   }
@@ -14223,6 +14300,12 @@ function askDataAction(action) {
   if (action === 'notification-settings') {
     closeModal('dataModal');
     window.setTimeout(openNotificationSettings, 120);
+    return;
+  }
+
+  if (action === 'idle-settings') {
+    closeModal('dataModal');
+    window.setTimeout(openIdleSettingsModal, 120);
     return;
   }
 
@@ -16929,7 +17012,8 @@ function collectCloudState() {
     fungsi: fungsiOptions,
     rooms: ROOMS.map((room) => ({ ...room })),
     roomOverrides,
-    notificationTemplates
+    notificationTemplates,
+    settings: appSettings
   };
 }
 
@@ -16957,6 +17041,9 @@ function applyCloudState(data) {
   }
   if (data.notificationTemplates && typeof data.notificationTemplates === 'object') {
     notificationTemplates = data.notificationTemplates;
+  }
+  if (data.settings && typeof data.settings === 'object') {
+    applyIdleSettings(data.settings, true);
   }
 
   populateFormOptions();
@@ -17116,9 +17203,46 @@ function writeIdleTimestamp(value = idleLastActivity) {
   }
 }
 
+function validateIdleSettings(minutes, seconds) {
+  const timeout = Number(minutes);
+  const warning = Number(seconds);
+  if (!Number.isInteger(timeout) || timeout < 5 || timeout > 240) return null;
+  if (!Number.isInteger(warning) || warning < 15 || warning > 120) return null;
+  if (warning >= timeout * 60) return null;
+  return { idleTimeoutMinutes: timeout, idleWarningSeconds: warning };
+}
+
+function applyIdleSettings(settings, persist = true) {
+  const valid = validateIdleSettings(settings?.idleTimeoutMinutes, settings?.idleWarningSeconds);
+  if (!valid) return false;
+  idleTimeoutMinutes = valid.idleTimeoutMinutes;
+  idleWarningSeconds = valid.idleWarningSeconds;
+  idleTimeoutMs = idleTimeoutMinutes * 60 * 1000;
+  idleWarningMs = idleWarningSeconds * 1000;
+  appSettings = { ...valid };
+  if (persist) {
+    try {
+      window.localStorage.setItem(IDLE_SETTINGS_KEY, JSON.stringify(appSettings));
+    } catch (error) {
+      // abaikan
+    }
+  }
+  return true;
+}
+
+function loadCachedIdleSettings() {
+  try {
+    const raw = window.localStorage.getItem(IDLE_SETTINGS_KEY);
+    if (!raw) return;
+    applyIdleSettings(JSON.parse(raw), false);
+  } catch (error) {
+    console.warn('e-MIRA: pengaturan auto logout lokal tidak dapat dibaca.', error);
+  }
+}
+
 function isIdleSessionExpired() {
   const saved = readIdleTimestamp();
-  return saved > 0 && Date.now() - saved >= IDLE_TIMEOUT_MS;
+  return saved > 0 && Date.now() - saved >= idleTimeoutMs;
 }
 
 function markIdleActivity() {
@@ -17148,7 +17272,7 @@ function bindIdleEvents() {
       return;
     }
     if (!currentUser || idleLoggingOut) return;
-    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= IDLE_TIMEOUT_MS) {
+    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= idleTimeoutMs) {
       performIdleLogout();
       return;
     }
@@ -17156,7 +17280,7 @@ function bindIdleEvents() {
   });
   window.addEventListener('focus', () => {
     if (!currentUser || idleLoggingOut) return;
-    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= IDLE_TIMEOUT_MS) {
+    if (isIdleSessionExpired() || Date.now() - idleLastActivity >= idleTimeoutMs) {
       performIdleLogout();
     }
   });
@@ -17176,6 +17300,58 @@ function bindIdleEvents() {
     idleLastPersisted = timestamp;
     if (idleWarningOpen) hideIdleWarning();
   });
+}
+
+function openIdleSettingsModal() {
+  if (!isSuperUser()) {
+    showToast('Akses terbatas', 'Hanya Super User yang dapat mengatur auto logout.', 'warning');
+    return;
+  }
+  const timeout = document.getElementById('idleTimeoutSelect');
+  const warning = document.getElementById('idleWarningSelect');
+  const alert = document.getElementById('idleSettingsAlert');
+  if (timeout) timeout.value = String(idleTimeoutMinutes);
+  if (warning) warning.value = String(idleWarningSeconds);
+  if (alert) {
+    alert.hidden = true;
+    alert.textContent = '';
+  }
+  document.querySelectorAll('#idleSettingsForm .invalid').forEach((element) => element.classList.remove('invalid'));
+  openModal('idleSettingsModal');
+}
+
+async function saveIdleSettings(event) {
+  event.preventDefault();
+  if (!isSuperUser()) {
+    showToast('Akses terbatas', 'Hanya Super User yang dapat mengatur auto logout.', 'warning');
+    return;
+  }
+
+  const timeout = Number(document.getElementById('idleTimeoutSelect')?.value);
+  const warning = Number(document.getElementById('idleWarningSelect')?.value);
+  const alert = document.getElementById('idleSettingsAlert');
+  const valid = validateIdleSettings(timeout, warning);
+  if (!valid) {
+    if (alert) {
+      alert.hidden = false;
+      alert.innerHTML = '<strong>Pengaturan tidak valid.</strong><br>Peringatan harus lebih pendek daripada batas waktu logout.';
+    }
+    return;
+  }
+
+  applyIdleSettings(valid, true);
+  markIdleActivity();
+  closeModal('idleSettingsModal');
+  showToast('Auto logout diperbarui', `Logout setelah ${idleTimeoutMinutes} menit tidak aktif, peringatan ${idleWarningSeconds} detik.`, 'success');
+
+  if (cloud && currentUser && cloudSyncReady) {
+    try {
+      await flushCloudState(true);
+    } catch (error) {
+      console.error('e-MIRA: pengaturan auto logout belum tersinkron.', error);
+      showToast('Belum tersinkron', 'Pengaturan tersimpan di perangkat ini, tetapi belum terkirim ke cloud.', 'warning');
+    }
+  }
 }
 
 function startIdleWatcher() {
@@ -17206,7 +17382,7 @@ function showIdleWarning() {
   idleWarningOpen = true;
   const countdown = document.getElementById('idleCountdown');
   const render = () => {
-    const remaining = Math.max(0, Math.ceil((idleLastActivity + IDLE_TIMEOUT_MS - Date.now()) / 1000));
+    const remaining = Math.max(0, Math.ceil((idleLastActivity + idleTimeoutMs - Date.now()) / 1000));
     if (countdown) countdown.textContent = String(remaining);
     if (remaining <= 0) {
       performIdleLogout();
@@ -17229,11 +17405,11 @@ function hideIdleWarning() {
 function checkIdleState() {
   if (!currentUser || idleLoggingOut) return;
   const elapsed = Date.now() - idleLastActivity;
-  if (elapsed >= IDLE_TIMEOUT_MS) {
+  if (elapsed >= idleTimeoutMs) {
     performIdleLogout();
     return;
   }
-  if (elapsed >= IDLE_TIMEOUT_MS - IDLE_WARNING_MS) {
+  if (elapsed >= idleTimeoutMs - idleWarningMs) {
     showIdleWarning();
   }
 }
@@ -17243,7 +17419,7 @@ async function performIdleLogout() {
   idleLoggingOut = true;
   hideIdleWarning();
   stopIdleWatcher();
-  await logout(`Sesi berakhir karena tidak ada aktivitas selama ${IDLE_TIMEOUT_MINUTES} menit.`);
+  await logout(`Sesi berakhir karena tidak ada aktivitas selama ${idleTimeoutMinutes} menit.`);
 }
 
 function clearPasswordOnce() {
@@ -18606,6 +18782,7 @@ function bindLoginEvents() {
   document.getElementById('idleLogoutBtn')?.addEventListener('click', () => performIdleLogout());
   bindPasswordOnceModal();
   document.getElementById('resetPasswordForm')?.addEventListener('submit', saveResetPassword);
+  document.getElementById('idleSettingsForm')?.addEventListener('submit', saveIdleSettings);
   document.getElementById('editMyAccountBtn')?.addEventListener('click', openMyAccountModal);
   document.getElementById('myAccountForm')?.addEventListener('submit', saveMyAccount);
   document.getElementById('addRoomBtn')?.addEventListener('click', () => openRoomEditor());
@@ -18646,7 +18823,7 @@ async function bootstrapAuth() {
         if (isIdleSessionExpired()) {
           await cloud.auth.signOut();
           try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
-          showLogin(`Sesi berakhir karena tidak ada aktivitas selama ${IDLE_TIMEOUT_MINUTES} menit.`);
+          showLogin(`Sesi berakhir karena tidak ada aktivitas selama ${idleTimeoutMinutes} menit.`);
           return;
         }
         currentUser = profile;
@@ -18732,6 +18909,7 @@ function prepareLaunchData() {
 
 async function bootEmira() {
   prepareLaunchData();
+  loadCachedIdleSettings();
   bindLoginEvents();
   try {
     await bootstrapAuth();
