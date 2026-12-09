@@ -3108,6 +3108,63 @@ ul {
   z-index: 120;
 }
 
+#passwordOnceModal {
+  z-index: 130;
+}
+
+.password-once-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 18px 0 4px;
+  padding: 14px;
+  border: 1px solid #dbe5ec;
+  border-radius: 10px;
+  background: #f7fafc;
+  text-align: left;
+}
+
+.password-once-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.password-once-row span {
+  color: #748a9b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.password-once-row strong {
+  color: #1d3446;
+  font-size: 13px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.password-once-secret {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 17px;
+  letter-spacing: 0.03em;
+}
+
+.password-once-copy {
+  margin-top: 8px;
+  width: 100%;
+  justify-content: center;
+}
+
+.password-once-warning {
+  margin-top: 10px;
+  color: #9b5b00;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .modal-idle {
   max-width: 460px;
 }
@@ -9621,6 +9678,35 @@ body[data-role="user"] [data-worker-create] {
     </div>
   </div>
 
+  <!-- ================= ONE-TIME PASSWORD ================= -->
+  <div class="modal-backdrop" id="passwordOnceModal" aria-hidden="true">
+    <div class="modal modal-confirm modal-password-once" role="dialog" aria-modal="true" aria-labelledby="passwordOnceTitle" aria-describedby="passwordOnceText">
+      <div class="confirm-icon">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+      </div>
+      <h2 id="passwordOnceTitle">Akun Berhasil Dibuat</h2>
+      <p id="passwordOnceText">Salin password ini sekarang. Password hanya ditampilkan satu kali.</p>
+      <div class="password-once-box">
+        <div class="password-once-row">
+          <span>Username</span>
+          <strong id="passwordOnceUsername">—</strong>
+        </div>
+        <div class="password-once-row">
+          <span>Password</span>
+          <strong class="password-once-secret" id="passwordOnceValue">—</strong>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm password-once-copy" id="copyPasswordOnceBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+          Salin Password
+        </button>
+      </div>
+      <p class="password-once-warning">Password tidak dapat dilihat lagi setelah jendela ini ditutup. Pengguna dapat menggantinya melalui Akun Saya.</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-primary" id="passwordOnceDoneBtn">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= IDLE TIMEOUT ================= -->
   <div class="modal-backdrop" id="idleModal" aria-hidden="true">
     <div class="modal modal-confirm modal-idle" role="alertdialog" aria-modal="true" aria-labelledby="idleModalTitle" aria-describedby="idleModalText">
@@ -9984,6 +10070,8 @@ let idleCountdownTimer = null;
 let idleWarningOpen = false;
 let idleLoggingOut = false;
 let idleListenersBound = false;
+let passwordOnceSecret = '';
+let passwordOnceCopyTimer = null;
 
 const cloud = (() => {
   try {
@@ -16128,8 +16216,9 @@ function bindEvents() {
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      // Dialog idle harus dijawab lewat tombolnya, bukan ditutup dengan Escape.
+      // Dialog idle dan password sekali-tampil harus dijawab lewat tombolnya.
       if (document.getElementById('idleModal')?.classList.contains('open')) return;
+      if (document.getElementById('passwordOnceModal')?.classList.contains('open')) return;
       const openModals = document.querySelectorAll('.modal-backdrop.open');
       if (openModals.length) {
         closeModal(openModals[openModals.length - 1]);
@@ -17100,6 +17189,70 @@ async function performIdleLogout() {
   await logout(`Sesi berakhir karena tidak ada aktivitas selama ${IDLE_TIMEOUT_MINUTES} menit.`);
 }
 
+function clearPasswordOnce() {
+  passwordOnceSecret = '';
+  window.clearTimeout(passwordOnceCopyTimer);
+  passwordOnceCopyTimer = null;
+  const username = document.getElementById('passwordOnceUsername');
+  const value = document.getElementById('passwordOnceValue');
+  const button = document.getElementById('copyPasswordOnceBtn');
+  if (username) username.textContent = '—';
+  if (value) value.textContent = '—';
+  if (button) {
+    button.disabled = true;
+    button.innerHTML = `${icon('i-copy')} Salin Password`;
+  }
+}
+
+function showPasswordOnce(name, username, password) {
+  if (!password) return;
+  passwordOnceSecret = String(password);
+  const usernameEl = document.getElementById('passwordOnceUsername');
+  const valueEl = document.getElementById('passwordOnceValue');
+  const button = document.getElementById('copyPasswordOnceBtn');
+  if (usernameEl) usernameEl.textContent = username || '—';
+  if (valueEl) valueEl.textContent = passwordOnceSecret;
+  if (button) {
+    button.disabled = false;
+    button.innerHTML = `${icon('i-copy')} Salin Password`;
+  }
+  openModal('passwordOnceModal');
+}
+
+async function copyPasswordOnce() {
+  if (!passwordOnceSecret) return;
+  const button = document.getElementById('copyPasswordOnceBtn');
+  const success = await copyTextToClipboard(passwordOnceSecret);
+  if (!success) {
+    showToast('Tidak dapat menyalin', 'Pilih password secara manual lalu salin.', 'warning');
+    return;
+  }
+  showToast('Password disalin', 'Tempelkan di tempat aman sebelum menutup jendela ini.', 'success');
+  if (button) {
+    button.disabled = true;
+    button.innerHTML = `${icon('i-check')} Tersalin`;
+  }
+  window.clearTimeout(passwordOnceCopyTimer);
+  passwordOnceCopyTimer = window.setTimeout(() => {
+    if (button && passwordOnceSecret) {
+      button.disabled = false;
+      button.innerHTML = `${icon('i-copy')} Salin Password`;
+    }
+  }, 2200);
+}
+
+function bindPasswordOnceModal() {
+  const modal = document.getElementById('passwordOnceModal');
+  if (!modal) return;
+  document.getElementById('copyPasswordOnceBtn')?.addEventListener('click', copyPasswordOnce);
+  document.getElementById('passwordOnceDoneBtn')?.addEventListener('click', () => closeModal(modal));
+  if (modal.dataset.bound === '1') return;
+  modal.dataset.bound = '1';
+  new MutationObserver(() => {
+    if (!modal.classList.contains('open')) clearPasswordOnce();
+  }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+}
+
 async function handleLogin(event) {
   event.preventDefault();
   if (!authReady) {
@@ -17176,6 +17329,7 @@ async function handleLogin(event) {
 
 async function logout(reason = 'Anda telah keluar dari e-MIRA.') {
   stopIdleWatcher();
+  clearPasswordOnce();
   try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
   teardownCloudSync();
   try {
@@ -18235,8 +18389,11 @@ async function saveUser(event) {
       console.warn('e-MIRA: profil baru belum dapat dimuat.', error);
     }
     closeModal('userModal');
+    document.getElementById('userPassword').value = '';
+    document.getElementById('userPasswordConfirm').value = '';
     renderUsers();
     showToast('Akun dibuat', `${name} dapat login memakai username ${username}.`);
+    showPasswordOnce(name, username, rawPassword);
   } catch (error) {
     console.error('e-MIRA: akun tidak dapat disimpan.', error);
     showErrors([error.message || 'Akun tidak dapat disimpan. Periksa koneksi dan coba lagi.']);
@@ -18284,6 +18441,7 @@ function bindLoginEvents() {
     markIdleActivity();
   });
   document.getElementById('idleLogoutBtn')?.addEventListener('click', () => performIdleLogout());
+  bindPasswordOnceModal();
   document.getElementById('editMyAccountBtn')?.addEventListener('click', openMyAccountModal);
   document.getElementById('myAccountForm')?.addEventListener('submit', saveMyAccount);
   document.getElementById('addRoomBtn')?.addEventListener('click', () => openRoomEditor());
