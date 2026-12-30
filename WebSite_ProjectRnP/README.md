@@ -5,7 +5,7 @@ Project R&P Cilacap. PROJIC menjadi pintu masuk aplikasi internal, saat ini:
 
 - **e-MIRA** — e-lektronik Manajemen Informasi Ruang & Agenda, dengan pemesanan ruang rapat **24 jam setiap hari**.
 - **Tracking Perizinan GRC** — pemantauan status dan progres perizinan Green
-  Refinery Cilacap.
+  Refinery Cilacap. Akses masuk menggunakan akun e-MIRA melalui Supabase Auth.
 
 Portal juga menampilkan waktu live WIB, informasi cuaca dari API BMKG, dan
 prakiraan tiga hari.
@@ -22,20 +22,62 @@ Password hanya diisi saat akun dibuat. Setelah itu pengguna dapat menggantinya
 melalui **Akun Saya**. Admin dapat menambah akun **User**; edit, nonaktifkan,
 dan pengelolaan tipe akun tetap hanya untuk Super User.
 
+Form akun memiliki dua centang otorisasi aplikasi:
+
+- **e-MIRA**
+- **Tracking Perizinan GRC**
+
+Super User dapat mengubah keduanya untuk akun lain. Admin dapat memilih keduanya
+saat membuat akun User. User tidak dapat mengubah otorisasinya sendiri. Akun yang
+tidak memiliki akses ke suatu aplikasi ditolak saat login ke aplikasi tersebut.
+Jalankan [`supabase/app-access.sql`](supabase/app-access.sql) sekali untuk
+menambahkan kolom akses ini.
+
+Setelah akun berhasil dibuat, password ditampilkan **satu kali** dalam dialog
+dengan tombol **Salin Password**. Password tidak disimpan di database,
+`localStorage`, atau tabel akun, dan akan hilang saat dialog ditutup. Fitur
+melihat password lama tidak tersedia karena Supabase Auth menyimpan password
+sebagai hash satu arah.
+
+Pada tabel **Akun**, Super User melihat kolom **Password** berisi tanda
+tersamar dan ikon mata. Ikon mata tidak membuka password lama; ia membuka
+dialog **Atur Password** untuk mengganti password akun menjadi password baru.
+Password baru ditampilkan satu kali dengan tombol salin. Jalankan
+[`supabase/reset-password.sql`](supabase/reset-password.sql) sekali agar fungsi
+`reset_emira_password` tersedia.
+
 Data e-MIRA disimpan pada tabel `app_state` di Supabase dan disinkronkan ke
 semua perangkat. Perubahan dari perangkat lain diterima secara real-time.
 `localStorage` hanya dipakai sebagai cache/fallback lokal.
 
-Versi cloud ditandai **e-MIRA V.2.0 · Cloud** pada footer login, sidebar, dan
-footer aplikasi. Jika perangkat masih menampilkan **V.1.0**, browser masih
-memuat berkas lama dan akun baru akan tersimpan lokal, bukan ke Supabase.
+Versi cloud ditandai **e-MIRA V.1.0 · Cloud** pada footer login, sidebar, dan
+footer aplikasi. Jika perangkat masih menampilkan **V.1.0** tanpa label **Cloud**, browser
+masih memuat berkas lama dan akun baru akan tersimpan lokal, bukan ke Supabase.
+
+Berkas runtime e-MIRA:
+
+```text
+apps/e-mira/index.html
+apps/e-mira/supabase-config.js     (disarankan)
+assets/vendor/supabase.js          (disarankan)
+```
+
+Panduan upload dan perlindungan data pekerja ada di
+[DEPLOY-E-MIRA.md](DEPLOY-E-MIRA.md).
+
+Versi ini memiliki fallback konfigurasi inline dan CDN Supabase, sehingga
+`index.html` saja tetap dapat login. Namun unggah ketiga berkas dengan struktur
+folder yang benar agar tidak ada request 404 dan aplikasi tidak bergantung pada
+CDN.
 
 - Pada login pertama dari perangkat yang masih memiliki data lama, data lokal
   dan data cloud digabungkan agar pemesanan lama tidak hilang.
 - Akun lama yang sebelumnya hanya tersimpan di `localStorage` tidak dapat
   dipindahkan password-nya. Akun tersebut perlu dibuat ulang melalui Supabase.
-- Penghapusan akun di aplikasi berarti **menonaktifkan** akun. User Auth tetap
-  ada dan dapat dihapus manual melalui Dashboard Supabase.
+- Tombol **Hapus** di aplikasi menghapus user Supabase Auth secara permanen
+  melalui RPC `delete_emira_users`. Fungsi ini harus dipasang sekali dengan
+  menjalankan `supabase/delete-account.sql`. Status **Nonaktif** tetap tersedia
+  melalui Edit Akun untuk penghentian sementara.
 - Pengaturan gateway notifikasi dan token masih tersimpan lokal per perangkat,
   belum disinkronkan ke cloud.
 - `app_state` dapat ditulis oleh semua user aktif. Pembatasan tombol dan role
@@ -44,6 +86,66 @@ memuat berkas lama dan akun baru akan tersimpan lokal, bukan ke Supabase.
 User dapat membuat pemesanan ruang rapat dan membatalkan pemesanan miliknya
 sendiri. User tidak dapat mengubah atau menghapus pemesanan, mengirim
 notifikasi, atau mengelola data pekerja dan akun lain.
+
+### Login Tracking Perizinan GRC
+
+Halaman GRC memakai Supabase Auth dan akun yang sama dengan e-MIRA. Akun harus
+berstatus aktif dan memiliki centang akses **Tracking Perizinan GRC**. Nama akun
+otomatis dipakai sebagai nama pencatat/edit atau "reporter" dan kolom tersebut
+dikunci.
+
+- Password tidak disimpan di GRC; verifikasi dilakukan Supabase Auth.
+- Akun nonaktif tidak dapat masuk.
+- Akun dan password dikelola dari e-MIRA melalui menu **Akun**.
+- Login e-MIRA dan GRC memakai sesi Supabase yang sama di browser tersebut.
+- Data GRC masih tersimpan di `localStorage`/`IndexedDB` browser, belum
+  disinkronkan ke Supabase. Login tidak mengubah lokasi penyimpanan data GRC.
+
+Di halaman GRC tersedia tombol **Pengaturan User** untuk Admin dan Super User.
+Tombol itu membuka dialog yang terhubung ke **pengaturan user e-MIRA**:
+
+- **Super User** dapat menambah/mengedit akun, mengubah role, mengatur akses
+  e-MIRA/GRC, reset password, dan menonaktifkan akun melalui e-MIRA.
+- **Admin** dapat menambah akun User dan memilih centang akses saat pembuatan
+  melalui e-MIRA; batas pengelolaan akun mengikuti otorisasi Admin di e-MIRA.
+- **User** hanya dapat mengubah password sendiri melalui dialog Pengaturan di
+  GRC. Jika lupa password, pengguna harus menghubungi Admin.
+
+Tombol **Log-Update** di topbar GRC (di kanan **Reset**) menampilkan seluruh riwayat perubahan data. Setiap
+entri ditampilkan berurutan: nama pengguna, waktu perubahan (WIB), lalu rincian
+perubahan yang dilakukan. Log disimpan di `S.log` dan tidak dipotong jumlah
+entrinya, sehingga semua perubahan ikut tersimpan, diekspor, dan digabung saat
+impor. Nama pencatat diambil dari akun yang login; field nama manual di topbar
+telah dihapus. Untuk mengosongkan log, buka **Log-Update** lalu tekan **Reset Log**
+(hanya Admin/Super User) dan konfirmasi.
+
+### Auto logout
+
+e-MIRA keluar otomatis setelah **30 menit tanpa aktivitas** (default).
+Peringatan muncul **60 detik** sebelum sesi berakhir, dengan pilihan **Tetap
+Masuk** atau **Keluar Sekarang**.
+
+Super User dapat mengubahnya melalui:
+
+```text
+Pusat Data → Auto logout → Atur
+```
+
+Pilihan batas waktu: 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, atau 240 menit.
+Pilihan peringatan: 15, 30, 60, 90, atau 120 detik. Peringatan harus lebih pendek
+daripada batas waktu logout.
+
+- Pengaturan disimpan di `app_state` sehingga berlaku untuk semua perangkat.
+- Jika cloud tidak tersedia, pengaturan disimpan di cache lokal perangkat.
+- Aktivitas mouse, keyboard, scroll, dan sentuhan memperpanjang sesi.
+- Waktu aktivitas terakhir disimpan di browser, sehingga membuka kembali tab
+  setelah melewati batas akan meminta login ulang.
+- Membuka beberapa tab tetap tersinkron: logout di satu tab juga mengakhiri sesi
+  di tab lain.
+
+Auto logout ini **tidak mencegah Supabase Free mempause project** setelah
+sekitar 7 hari tanpa aktivitas database. Resume project tetap dilakukan dari
+Dashboard Supabase.
 
 ## Pratinjau
 
@@ -165,8 +267,9 @@ berada pada elemen `.wx-link` di `index.html`.
 ## Navigasi aplikasi
 
 - **e-MIRA** menampilkan menu **PROJIC** di sidebar setelah pengguna masuk.
-- **Tracking Perizinan GRC** memiliki tombol **Home** untuk kembali ke tampilan
-  awal aplikasi dan tombol **PROJIC** untuk kembali ke portal.
+- **Tracking Perizinan GRC** menampilkan tautan **Kembali ke portal PROJIC** di
+  halaman login. Setelah login, navigasi utama ada di topbar melalui tombol
+  **Pengaturan** dan **Log-Update**.
 
 ## Tipografi dan tampilan
 
@@ -176,6 +279,12 @@ berada pada elemen `.wx-link` di `index.html`.
   langsung dari `file://`.
 - Jam live WIB ditampilkan besar pada kartu cuaca dan tetap tersedia pada
   header.
+
+## Publikasi ke Cloudflare Pages
+
+Cloudflare Pages cocok untuk situs statis ini dan memiliki bandwidth/request
+yang tidak dibatasi pada pemakaian normal. Panduan lengkap ada di
+[DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md).
 
 ## Publikasi ke Netlify
 
