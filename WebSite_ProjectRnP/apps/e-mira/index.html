@@ -9483,7 +9483,7 @@ body[data-role="user"] [data-worker-create] {
                 </button>
                 <div class="name-picker-menu" id="userNameMenu" role="listbox" aria-label="Nama pekerja" hidden></div>
               </div>
-              <span class="field-note">Pilih nama dari daftar pekerja, atau ketik nama lain di luar daftar.</span>
+              <span class="field-note">Pilih nama untuk mengisi otomatis nomor HP, email, fungsi, dan jabatan. Semua kolom tetap dapat diubah manual, termasuk untuk nama di luar daftar.</span>
             </div>
             <div class="field">
               <label for="userUsername">Username <span class="required">*</span></label>
@@ -9511,9 +9511,9 @@ body[data-role="user"] [data-worker-create] {
             <div class="field" id="userRoleField">
               <label for="userRole">Tipe akun</label>
               <select id="userRole">
-                <option value="admin">Admin — jadwal, pekerja & akun</option>
-                <option value="user">User — pesan ruangan</option>
-                <option value="superuser">Super User — akses penuh</option>
+                <option value="superuser">Super User</option>
+                <option value="admin">Admin</option>
+                <option value="user" selected>User</option>
               </select>
             </div>
             <div class="field">
@@ -18615,26 +18615,64 @@ async function toggleRevealPassword(userId, button) {
 }
 
 function workerNameChoices() {
-  const seen = new Set();
+  const counts = new Map();
+  workers.forEach((worker) => {
+    const name = String(worker?.name || '').trim();
+    if (!name) return;
+    const key = name.toLocaleLowerCase('id-ID');
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
   return workers
-    .map((worker) => String(worker?.name || '').trim())
-    .filter((name) => {
-      if (!name) return false;
-      const key = name.toLocaleLowerCase('id-ID');
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
+    .map((worker) => {
+      const name = String(worker?.name || '').trim();
+      if (!name) return null;
+      const duplicate = (counts.get(name.toLocaleLowerCase('id-ID')) || 0) > 1;
+      return {
+        id: worker.id,
+        name,
+        label: duplicate && worker.employeeNo ? `${name} — ${worker.employeeNo}` : name
+      };
     })
-    .sort((a, b) => a.localeCompare(b, 'id-ID', { sensitivity: 'base' }));
+    .filter(Boolean)
+    .sort((a, b) => a.label.localeCompare(b.label, 'id-ID', { sensitivity: 'base' }));
+}
+
+function applyWorkerToUserForm(worker) {
+  if (!worker) return;
+  const setValue = (id, value) => {
+    const element = document.getElementById(id);
+    if (element) element.value = value;
+  };
+  setValue('userName', String(worker.name || '').slice(0, 80));
+  setValue('userEmail', String(worker.email || '').slice(0, 100));
+  setValue('userPhone', worker.phone ? formatPhone(worker.phone) : '');
+  setValue('userPosition', String(worker.position || '').slice(0, 60));
+  const unitSelect = document.getElementById('userUnit');
+  const unit = String(worker.unit || '').trim();
+  if (unitSelect && unit) {
+    if (!Array.from(unitSelect.options).some((option) => option.value === unit)) {
+      const option = document.createElement('option');
+      option.value = unit;
+      option.textContent = unit;
+      unitSelect.appendChild(option);
+    }
+    unitSelect.value = unit;
+  }
+  document.querySelectorAll('#userForm .invalid').forEach((element) => element.classList.remove('invalid'));
+  const alert = document.getElementById('userFormAlert');
+  if (alert) {
+    alert.hidden = true;
+    alert.textContent = '';
+  }
 }
 
 function renderUserNameMenu() {
   const menu = document.getElementById('userNameMenu');
   if (!menu) return;
-  const names = workerNameChoices();
+  const choices = workerNameChoices();
   menu.innerHTML = '<div class="name-picker-head">Nama Pekerja</div>' + (
-    names.length
-      ? names.map((name) => `<button type="button" class="name-picker-option" role="option" data-worker-name="${esc(name)}">${esc(name)}</button>`).join('')
+    choices.length
+      ? choices.map((choice) => `<button type="button" class="name-picker-option" role="option" data-worker-id="${esc(choice.id)}">${esc(choice.label)}</button>`).join('')
       : '<div class="name-picker-empty">Belum ada data pekerja.</div>'
   );
 }
@@ -18694,7 +18732,7 @@ function openUserModal(userId = '') {
   setValue('userPhone', user?.phone || '');
   setValue('userUnit', user?.unit || getFungsiOptions()[0] || 'Fungsi R & P');
   setValue('userPosition', user?.position || '');
-  setValue('userRole', user?.role || (superUser ? 'admin' : 'user'));
+  setValue('userRole', user?.role || 'user');
   setValue('userStatus', user?.status || 'active');
   setValue('userPassword', '');
   setValue('userPasswordConfirm', '');
@@ -18779,7 +18817,7 @@ async function saveUser(event) {
   const phone = normalizePhone(rawPhone);
   const unit = document.getElementById('userUnit')?.value || getFungsiOptions()[0] || 'Fungsi R & P';
   const position = document.getElementById('userPosition')?.value.trim().slice(0, 60) || '';
-  const selectedRole = document.getElementById('userRole')?.value || 'admin';
+  const selectedRole = document.getElementById('userRole')?.value || 'user';
   const role = superUser ? selectedRole : 'user';
   const status = document.getElementById('userStatus')?.value || 'active';
   const rawPassword = document.getElementById('userPassword')?.value || '';
@@ -18961,12 +18999,10 @@ function bindLoginEvents() {
   document.getElementById('userNameMenu')?.addEventListener('click', (event) => {
     const option = event.target.closest('.name-picker-option');
     if (!option) return;
-    const input = document.getElementById('userName');
-    if (input) {
-      input.value = String(option.dataset.workerName || '').slice(0, 80);
-      input.focus();
-    }
+    const worker = option.dataset.workerId ? getWorker(option.dataset.workerId) : null;
+    if (worker) applyWorkerToUserForm(worker);
     closeUserNameMenu();
+    document.getElementById('userName')?.focus();
   });
   document.getElementById('userName')?.addEventListener('input', closeUserNameMenu);
   document.addEventListener('click', (event) => {
