@@ -64,6 +64,29 @@ Pertahankan struktur folder persis seperti di atas. Jangan meletakkan
   Anda juga mengubah portal.
 - Berkas cadangan JSON pekerja.
 
+## Jika situs memakai Netlify
+
+Badge **Powered by Netlify** berarti halaman yang dibuka berasal dari Netlify,
+bukan langsung dari GitHub Pages. Upload ke GitHub saja tidak akan mengubah
+Netlify jika situs Netlify tidak terhubung ke repository tersebut.
+
+- Jika Netlify terhubung ke GitHub: commit dan push `apps/e-mira/index.html` ke
+  branch yang menjadi production branch, lalu buka **Netlify → Deploys** dan
+  pastikan deploy terbaru berstatus **Published**.
+- Jika Netlify memakai deploy manual: buka **Deploys → Deploy manually** dan
+  unggah folder proyek terbaru dengan struktur folder yang sama.
+- Jangan mengunggah hanya `index.html` ke root Netlify jika aplikasi berada di
+  `apps/e-mira/`.
+
+Cek dengan URL cache-buster:
+
+```text
+https://URL-SITUS/apps/e-mira/index.html?v=password2
+```
+
+Setelah versi baru termuat, header tabel **Akun** untuk Super User harus
+memiliki kolom **Password** dan ikon mata.
+
 ## Setelah upload
 
 1. Tunggu GitHub Pages/Netlify selesai deploy.
