@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tracking Perizinan — Green Refinery Cilacap (GRC)</title>
+<link rel="icon" href="../../assets/images/favicon.svg">
 <style>
 :root{
   --navy:#0B3B5C; --teal:#1C7293; --teal2:#2A8CB0; --green:#2C6E49; --amber:#B86A1E;
@@ -46,10 +47,6 @@ a{color:var(--teal)}
 .tab:hover{color:var(--navy);background:var(--soft)}
 .tab.active{color:var(--navy);border-bottom-color:var(--amber);background:var(--soft2)}
 .tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle}
-.tabs .tabnav{margin-left:auto;display:flex;align-items:center;gap:6px;padding-left:12px;border-left:1px solid var(--line)}
-.tabs .tabnav .btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
-.tabs .tabnav .btn svg{width:14px;height:14px;fill:currentColor}
-@media(max-width:620px){.tabs .tabnav{margin-left:0;padding-left:0;padding-top:4px;border-left:0;width:100%;justify-content:flex-end}}
 
 .wrap{max-width:1180px;margin:0 auto;padding:22px}
 .view{display:none}
@@ -308,8 +305,6 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* editor input */
-.rpt{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;padding:7px 11px;border-radius:9px;font-size:12.5px;width:150px}
-.rpt::placeholder{color:rgba(255,255,255,.7)}
 #shareQuick{display:inline-flex;gap:8px}
 
 /* modal */
@@ -367,9 +362,95 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
 .dl-card.risk{border-left-color:var(--amber)} .dl-card.notstarted{border-left-color:#c77d2e}
 .dl-card .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
 .dl-card .dh .nm{font-weight:700;color:var(--navy);font-size:13px}
+
+/* ---------- Authentication gate ---------- */
+body.grc-locked{overflow:hidden}
+body.grc-locked .topbar,body.grc-locked .tabs,body.grc-locked .wrap,
+body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility:hidden}
+.grc-auth-gate{position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:radial-gradient(circle at 20% 15%,rgba(28,114,147,.42),transparent 42%),linear-gradient(135deg,#071d2c 0%,#0b3b5c 58%,#14516d 100%);color:#fff}
+.grc-auth-gate[hidden]{display:none!important}
+.grc-auth-card{width:100%;max-width:430px;background:#fff;color:var(--ink);border-radius:18px;padding:30px 30px 26px;box-shadow:0 28px 90px rgba(0,0,0,.35)}
+.grc-auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.grc-auth-brand img{height:40px;width:auto;display:block}
+.grc-auth-brand span{font-size:10px;font-weight:800;letter-spacing:.09em;color:var(--teal);text-transform:uppercase;line-height:1.4}
+.grc-auth-card h1{font-size:24px;line-height:1.15;margin:0 0 8px;color:var(--navy)}
+.grc-auth-card p{margin:0 0 20px;color:var(--muted);font-size:13px;line-height:1.55}
+.grc-auth-card label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:14px 0 6px}
+.grc-auth-card input[type=text],.grc-auth-card input[type=password]{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;color:var(--ink);background:#fff}
+.grc-auth-card input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(28,114,147,.13)}
+.grc-auth-submit{width:100%;height:44px;border-radius:9px;background:var(--navy);color:#fff;font:inherit;font-weight:700;font-size:14px;margin-top:18px;transition:.15s}
+.grc-auth-submit:hover{background:var(--teal)}
+.grc-auth-submit:disabled{opacity:.6;cursor:wait}
+.grc-auth-alert{background:#fdf1f1;color:#9a3030;border:1px solid #f1c9c9;border-radius:9px;padding:10px 12px;font-size:12px;line-height:1.45;margin-top:14px}
+.grc-auth-alert[hidden]{display:none}
+.grc-auth-note{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.5;text-align:center}
+.grc-auth-note a{color:var(--teal);font-weight:700;text-decoration:none}
+.grc-user-chip{display:inline-flex;align-items:center;gap:7px;padding:0 2px 0 12px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.10);color:#fff;font-size:12px;font-weight:600;max-width:250px}
+.grc-user-chip[hidden]{display:none!important}
+.grc-user-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grc-user-chip .tbtn{padding:6px 9px;border:none;background:rgba(255,255,255,.12)}
+.grc-user-chip .tbtn:hover{background:rgba(255,255,255,.25)}
+@media (max-width:760px){.grc-auth-card{padding:24px 20px}.grc-user-chip{order:9;max-width:180px}}
+@media print{.grc-auth-gate,.grc-user-chip{display:none!important}body.grc-locked .topbar,body.grc-locked .tabs,body.grc-locked .wrap,body.grc-locked .footer{visibility:visible}}
+
+
+/* ---------- Settings modal ---------- */
+.grc-settings-form{margin-top:8px}
+.grc-settings-form label{display:block;font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 6px}
+.grc-settings-form input{width:100%;height:40px;padding:0 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;color:var(--ink);background:#fff}
+.grc-settings-form input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(28,114,147,.13)}
+.grc-settings-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.grc-settings-note{padding:11px 12px;border-radius:9px;background:var(--soft);border:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.5;margin-top:10px}
+.grc-settings-alert{padding:9px 11px;border-radius:8px;background:#fdf1f1;border:1px solid #f1c9c9;color:#9a3030;font-size:12px;margin-top:10px}
+.grc-settings-alert[hidden]{display:none}
+.grc-settings-divider{height:1px;background:var(--line);margin:20px 0 2px}
+.grc-settings-section-title{font-size:13px;color:var(--navy);margin:0 0 6px}
+
+
+/* ---------- Change log ---------- */
+.grc-log-summary{font-size:12px;color:var(--muted);margin:0 0 14px}
+.grc-log-summary b{color:var(--navy)}
+.grc-log-item{border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:12px 14px;margin:0 0 12px;background:#fff}
+.grc-log-item:last-child{margin-bottom:0}
+.grc-log-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:2px}
+.grc-log-user{font-weight:800;color:var(--navy);font-size:13px}
+.grc-log-identity{font-size:11px;color:var(--muted);font-weight:600}
+.grc-log-time{font-size:11.5px;color:var(--teal);font-weight:700;margin:0 0 8px}
+.grc-log-changes{margin:0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--ink)}
+.grc-log-changes li{margin:2px 0}
+.grc-log-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--soft);border-radius:10px}
+.grc-log-actions{display:flex;justify-content:flex-end;margin-top:14px}
+.grc-log-actions[hidden]{display:none!important}
+.grc-log-actions .btn{background:#b23a3a;color:#fff}
+.grc-log-actions .btn:hover{background:#922d2d}
+
 </style>
 </head>
-<body>
+<body class="grc-locked">
+
+<div class="grc-auth-gate" id="grcAuthGate" role="dialog" aria-modal="true" aria-labelledby="grcAuthTitle">
+  <div class="grc-auth-card">
+    <div class="grc-auth-brand">
+      <img src="../../assets/logos/pertamina.svg" alt="Pertamina">
+      <span>Fungsi R &amp; P Cilacap<br>Tracking Perizinan GRC</span>
+    </div>
+    <h1 id="grcAuthTitle">Masuk ke Tracking Perizinan</h1>
+    <form id="grcAuthForm" novalidate>
+      <label for="grcAuthUsername">Username</label>
+      <input type="text" id="grcAuthUsername" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="contoh: nama.akun">
+      <label for="grcAuthPassword">Password</label>
+      <input type="password" id="grcAuthPassword" autocomplete="current-password" placeholder="Password akun">
+      <div class="grc-auth-alert" id="grcAuthAlert" role="alert" hidden></div>
+      <button type="submit" class="grc-auth-submit" id="grcAuthSubmit">Masuk</button>
+    </form>
+    <div class="grc-auth-note">
+      Belum punya akun? Hubungi Admin.<br>
+      Lupa password? Hubungi Admin.<br>
+      <a href="../../index.html">Kembali ke portal PROJIC</a>
+    </div>
+  </div>
+</div>
 
 <div class="topbar">
   <div class="logo" id="brandLogo">
@@ -382,7 +463,11 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
   </div>
   <div class="spacer"></div>
   <div class="tools no-print">
-    <input id="reporter" class="rpt" placeholder="Nama Anda (editor)" data-i18n-ph="tb_reporter" onchange="setReporter(this.value)" title="Nama pencatat — distempel pada perubahan & tindak lanjut">
+    <div class="grc-user-chip" id="grcUserBox" hidden>
+      <span id="grcUserName"></span>
+      <button type="button" class="tbtn" onclick="grcLogout()">Keluar</button>
+    </div>
+    <button type="button" class="tbtn" id="grcSettingsBtn" onclick="grcOpenSettings()" hidden>Pengaturan</button>
     <div class="seg" id="langSeg" title="Language / Bahasa"><button data-lang="id" class="on" onclick="setLang('id')">ID</button><button data-lang="en" onclick="setLang('en')">EN</button></div>
     <button class="tbtn" onclick="openShare()"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg><span data-i18n="tb_share">Berbagi</span></button>
     <span id="shareQuick" style="display:none">
@@ -394,6 +479,7 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
     <button class="tbtn" onclick="document.getElementById('imp').click()"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z" transform="rotate(180 12 11)"/></svg><span data-i18n="tb_import">Impor</span></button>
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
     <button class="tbtn" onclick="resetAll()"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><span data-i18n="tb_reset">Reset</span></button>
+    <button type="button" class="tbtn" id="grcLogBtn" onclick="openLogModal()">Log-Update</button>
   </div>
 </div>
 
@@ -404,19 +490,12 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
   <button class="tab" data-tab="schedule"><span class="dot" style="background:var(--amber)"></span><span data-i18n="tab_schedule">Jadwal &amp; Follow-up</span></button>
   <button class="tab" data-tab="flow"><span class="dot" style="background:var(--navy)"></span><span data-i18n="tab_flow">Flowchart</span></button>
   <button class="tab" data-tab="steps"><span class="dot" style="background:var(--teal)"></span><span data-i18n="tab_steps">Alur Langkah</span></button>
-  <div class="tabnav">
-    <button class="btn ghost sm" type="button" onclick="goAppHome()" title="Kembali ke tampilan awal aplikasi" data-i18n-title="tb_home_title">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3L12 3z"/></svg><span data-i18n="tb_home">Home</span>
-    </button>
-    <a class="btn ghost sm" href="../../index.html" title="Buka PROJIC — Project Integrated Information and Application" data-i18n-title="tb_portal_title">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg><span data-i18n="tb_portal">PROJIC</span>
-    </a>
-  </div>
 </div>
 
 <div class="wrap">
   <!-- TRACK -->
   <section id="view-track" class="view active">
+<details class="no-print" style="margin:0 0 14px;padding:10px 14px;border:1px solid #8886;border-radius:8px"><summary style="cursor:pointer;font-weight:600">Izin turunan di luar daftar yang dilacak (belum masuk progres)</summary><ul><li><b>NIB dan KBLI (OSS-RBA):</b> Pemutakhiran KBLI, lokasi, dan investasi</li><li><b>Ketenagalistrikan:</b> Perizinan pembangkit kepentingan sendiri (bila ada pembangkit)</li><li><b>Pelayaran:</b> Rekomendasi keselamatan pelayaran KSOP</li><li><b>ISCC (sertifikasi, bukan izin):</b> Bila SAF/HVO untuk ekspor atau klaim keberlanjutan</li></ul></details>
     <div class="filters no-print">
       <div class="seg" id="jettySeg" title="Pilih lokasi jetty — mengubah izin ruang perairan (PKKPRL vs Izin Ruang Sungai)">
         <button data-mode="laut" class="on" onclick="setJetty('laut')" data-i18n="jt_laut">🌊 Jetty di Laut</button>
@@ -483,6 +562,56 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
     <span data-i18n="ft2">Data tersimpan otomatis di browser ini (localStorage). Gunakan Ekspor untuk berbagi/backup.</span>
   </div>
 </div>
+<div class="modal" id="grcSettingsModal">
+  <div class="mbox" style="max-width:470px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5a3 3 0 1 1-3 3 3 3 0 0 1 3-3zm0 13a8 8 0 0 1-6.6-3.5c.1-2 2.2-3.5 6.6-3.5s6.5 1.5 6.6 3.5A8 8 0 0 1 12 20z"/></svg>
+      <h3 id="grcSettingsTitle">Pengaturan User</h3>
+      <span class="x" onclick="grcCloseSettings()">&times;</span>
+    </div>
+    <div class="mbody">
+      <div id="grcManageSection" hidden>
+        <h4>Pengelolaan Pengguna</h4>
+        <p style="font-size:12.5px;margin:0 0 12px">Kelola akun, role, status, serta otorisasi akses e-MIRA dan Tracking Perizinan melalui pengaturan user e-MIRA.</p>
+        <button type="button" class="btn" id="grcOpenUserManagementBtn">Buka Pengaturan User e-MIRA</button>
+        <div class="grc-settings-divider"></div>
+      </div>
+      <div id="grcManageUnavailable" class="grc-settings-note" hidden>Akun Anda tidak memiliki akses ke pengaturan user e-MIRA. Hubungi Super User.</div>
+      <h4>Ubah Password</h4>
+      <form id="grcChangePasswordForm" class="grc-settings-form" novalidate>
+        <label for="grcCurrentPassword">Password saat ini</label>
+        <input type="password" id="grcCurrentPassword" autocomplete="current-password" placeholder="Masukkan password saat ini">
+        <label for="grcNewPassword">Password baru</label>
+        <input type="password" id="grcNewPassword" autocomplete="new-password" placeholder="Minimal 6 karakter">
+        <label for="grcConfirmNewPassword">Konfirmasi password baru</label>
+        <input type="password" id="grcConfirmNewPassword" autocomplete="new-password" placeholder="Ulangi password baru">
+        <div class="grc-settings-alert" id="grcPasswordAlert" hidden></div>
+        <div class="grc-settings-actions">
+          <button type="submit" class="btn" id="grcChangePasswordSubmit">Simpan Password</button>
+        </div>
+        <div class="note-sm" style="margin-top:10px">Lupa password? Hubungi Admin.</div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="grcLogModal">
+  <div class="mbox" style="max-width:760px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm0 2 4 4h-4V4zM8 12h8v2H8v-2zm0 4h8v2H8v-2z"/></svg>
+      <h3>Log-Update</h3>
+      <span class="x" onclick="closeLogModal()">&times;</span>
+    </div>
+    <div class="mbody">
+      <div class="grc-log-summary" id="grcLogSummary"></div>
+      <div id="grcLogList"></div>
+      <div class="grc-log-actions" id="grcLogActions" hidden>
+        <button type="button" class="btn" id="grcResetLogBtn" onclick="resetLog()">Reset Log</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="shareModal">
   <div class="mbox">
     <div class="mhead">
@@ -514,7 +643,7 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
 
       <h4 data-i18n="m_secB">B. Manual (semua browser) — Ekspor / Impor</h4>
       <ol>
-        <li>Isi <b>Nama Anda</b> di kanan atas (distempel pada perubahan).</li>
+        <li>Nama Anda diambil otomatis dari akun yang sedang masuk dan distempel pada perubahan.</li>
         <li><b>Impor</b> file bersama → pilih <b>Gabung</b> agar pekerjaan tim tergabung.</li>
         <li>Edit progress / checklist / tindak lanjut.</li>
         <li><b>Ekspor</b> dan timpa file bersama di drive.</li>
@@ -528,8 +657,14 @@ table.rt tr:nth-child(even) td{background:var(--soft)}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="../../assets/vendor/supabase.js"></script>
 <script>
-const PERMITS = [{"id":"1","grup":"A","judul":"PIL — Penyajian Informasi Lingkungan","instansi":"Kementerian Lingkungan Hidup (KLH), melalui Pusat Pengendalian Dampak Lingkungan Usaha & Kegiatan (PDLUK).","sistem":"Surat permohonan + sistem AMDALNET.","dasar":"PP 22/2021 tentang Penyelenggaraan Perlindungan & Pengelolaan Lingkungan Hidup.","durasi":"± 2–4 minggu. STATUS: SELESAI (April 2026).","vendor":"Konsultan AMDAL bersertifikat (LPJP terdaftar KLH). Umumnya menjadi paket dengan penyusunan AMDAL.","catatan":"Sudah DONE per April 2026. Output PIL menjadi dasar penentuan kewajiban AMDAL dan ruang lingkup Pertek.","mulai":"Feb 2026","terbit":"Apr 2026","aksi":"SELESAI","alur":["Penyiapan DP3 (Dokumen Pengadaan/Penyedia Jasa Penyusun) dan pengadaan konsultan penyusun.","Kick-off meeting dan penyusunan dokumen PIL (gambaran rencana kegiatan & informasi awal lingkungan).","Permohonan Surat Arahan ke PDLUK-KLH untuk penetapan jenis dokumen lingkungan.","KLH menerbitkan arahan/penetapan jenis dokumen lingkungan (AMDAL/UKL-UPL)."],"dokumen":["Surat permohonan PIL ke KLH","Deskripsi rencana usaha/kegiatan (kapasitas 6.000 BPD, lingkup process unit, utilitas, tank farm, offsite, jetty)","Peta lokasi & tapak proyek + titik koordinat","Bukti kesesuaian tata ruang (KKPR) — dapat referensi tapak eksisting","Profil singkat pemrakarsa / akta perusahaan / NIB"],"status0":"selesai","judul_en":"EIP — Environmental Information Submission"},{"id":"9","grup":"A","judul":"KKPR Darat — Kesesuaian Kegiatan Pemanfaatan Ruang","instansi":"Kementerian ATR/BPN & Pemda Cilacap, terintegrasi melalui sistem OSS-RBA.","sistem":"OSS-RBA (oss.go.id) — otomatis (KKKPR via RDTR) atau penilaian (PKKPR).","dasar":"UU 6/2023 (Cipta Kerja); PP 21/2021 tentang Penyelenggaraan Penataan Ruang.","durasi":"Instan (KKKPR) hingga ± 20 hari kerja (PKKPR).","vendor":"Dapat diurus mandiri tim perizinan; konsultan tata ruang membantu bila perlu penilaian PKKPR.","catatan":"Catatan PPTX: dapat menggunakan KKPR eksisting karena tapak sudah termasuk proyek sebelumnya. WAJIB diverifikasi bahwa cakupan KKPR eksisting mencakup seluruh fasilitas baru (lab, warehouse, jetty area).","mulai":"2026 (verifikasi)","terbit":"Pakai eksisting","aksi":"BERJALAN","alur":["Input kode KBLI rencana usaha (mis. 19211/19214/35201) dan data lokasi (shapefile tapak) di OSS.","Jika lokasi tercakup RDTR terintegrasi OSS → terbit KKKPR otomatis.","Jika tidak ada RDTR → ajukan PKKPR, sistem meneruskan ke penilaian K/L/Pemda (asas berjenjang & komplementer).","Terbit dokumen KKPR sebagai persyaratan dasar berusaha."],"dokumen":["NIB aktif & akun OSS","Kode KBLI rencana kegiatan","Koordinat/shapefile tapak proyek (polygon)","Rencana penggunaan ruang / site plan ringkas","Dokumen KKPR/IPR eksisting (untuk verifikasi cakupan tapak)"],"status0":"berjalan","judul_en":"KKPR — Land Spatial Use Suitability"},{"id":"7","grup":"A","judul":"PKKPRL — Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang Laut","instansi":"Kementerian Kelautan & Perikanan (KKP) — Ditjen Pengelolaan Ruang Laut (PKRL).","sistem":"OSS-RBA terintegrasi sistem KKP. Tahapan: pendaftaran → penilaian (verifikasi teknis) → penerbitan.","dasar":"UU 6/2023; PP 21/2021; PermenKP 28/2021 tentang Penyelenggaraan Penataan Ruang Laut; Kepdirjen PKRL 50/2023.","durasi":"± 3–6 bulan termasuk penyusunan kajian. Penolakan disampaikan maks. 14 hari sejak pendaftaran lengkap.","vendor":"Konsultan KKPRL berpengalaman (mis. PT Citra Melati Alam Prima dan konsultan kelautan sejenis) yang mampu menyusun kajian hidro-oseanografi & peta SHP.","catatan":"Catatan PPTX: perlu kepastian membangun jetty baru atau menggunakan jetty eksisting. PKKPRL hanya diperlukan bila ada bangunan/instalasi menetap di ruang laut (jetty baru/modifikasi).","mulai":"Mei–Sep 2026","terbit":"Okt 2026","aksi":"SEGERA","alur":["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian (peta SHP area, hidro-oseanografi, kondisi ekosistem terkini).","Pendaftaran permohonan PKKPRL untuk kegiatan berusaha melalui OSS.","Penilaian oleh KKP: kesesuaian lokasi terhadap RTR/RZ secara berjenjang & komplementer + verifikasi teknis lapangan.","Bila disetujui → terbit perintah pembayaran PNBP (bayar maks. 21 hari sejak perintah).","Penerbitan dokumen PKKPRL (dapat diunduh setelah PNBP lunas)."],"dokumen":["NIB & akun OSS aktif","Peta lokasi dengan koordinat lintang/bujur (min. 3 titik)","Rencana tapak (site plan) bangunan & instalasi di laut + fasilitas penunjang (jetty)","Informasi pemanfaatan ruang laut di sekitar lokasi (aktivitas masyarakat & jaraknya)","Data kondisi terkini lokasi: ekosistem, hidrografi & oseanografi","Peta SHP area pengajuan (format shapefile)"],"status0":"belum","judul_en":"PKKPRL — Marine Spatial Use Suitability Approval"},{"id":"8","grup":"A","judul":"Izin/Persetujuan Penggunaan Sumber Daya Air (SDA)","instansi":"Kementerian PU — Balai Besar Wilayah Sungai (BBWS) Serayu-Opak / Direktorat SDA (sesuai kewenangan WS).","sistem":"Permohonan ke BBWS + sistem perizinan SDA (SIPPA/online).","dasar":"UU 17/2019 tentang Sumber Daya Air; PP turunannya; PermenPUPR 01/2021 tentang perizinan penggunaan SDA.","durasi":"± 3–6 bulan.","vendor":"Konsultan SDA/hidrologi; sering dipaketkan dengan konsultan lingkungan.","catatan":"Catatan PPTX: in-progress pengumpulan persyaratan. Selaraskan titik intake/outfall dengan Pertek air limbah dan koordinasi BBWS (terkait juga audiensi jetty/BBWS).","mulai":"Berjalan 2026","terbit":"Mar 2027","aksi":"BERJALAN","alur":["Pengumpulan persyaratan & data teknis kebutuhan air (debit, sumber, neraca air).","Audiensi/koordinasi dengan BBWS terkait titik pengambilan & pembuangan.","Pengajuan permohonan persetujuan penggunaan SDA ke BBWS.","Verifikasi teknis & rekomendasi teknis dari BBWS.","Penerbitan Persetujuan Penggunaan SDA / izin pengusahaan SDA."],"dokumen":["Surat permohonan + identitas pemrakarsa (NIB)","Rencana kebutuhan air (debit pengambilan, neraca air) & peruntukan","Gambar/skema bangunan pengambilan & pembuangan (intake/outfall) + koordinat","Dokumen lingkungan terkait (Pertek air limbah & Persetujuan Lingkungan)","Kajian teknis sumber air & dampak terhadap WS"],"status0":"berjalan","judul_en":"Water Resources (SDA) Use Approval"},{"id":"2a","grup":"A","judul":"Persetujuan Teknis (Pertek) Pemenuhan Baku Mutu Emisi","instansi":"Kementerian Lingkungan Hidup (KLH) — Dit. Pengendalian Pencemaran Udara.","sistem":"AMDALNET + penilaian substansi/uji kelayakan Pertek.","dasar":"PP 22/2021; PermenLHK 5/2021 (Pertek & SLO bidang emisi).","durasi":"± 50 hari kerja penilaian substansi (di luar penyusunan kajian ± 2–4 bulan). Target: Jul 2026.","vendor":"Konsultan lingkungan/Pertek bersertifikat.","catatan":"Diproses TERPISAH dari Pertek Air Limbah & Rintek LB3 (kajian & penilaian substansi tersendiri). Follow-up jadwal sidang Pertek Emisi. Menjadi prasyarat & lampiran wajib Persetujuan Lingkungan (AMDAL).","mulai":"Feb 2026","terbit":"Jul 2026","aksi":"BERJALAN","status0":"berjalan","alur":["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian teknis pemenuhan baku mutu emisi.","Koordinasi & penetapan jenis dokumen Pertek emisi dari KLH.","Pengajuan & validasi kajian ke KLH via AMDALNET.","Sidang/penilaian substansi (uji kelayakan teknis) & asistensi perbaikan.","Penerbitan Pertek Emisi (dasar SLO bidang emisi saat operasi)."],"dokumen":["Kajian teknis pemenuhan baku mutu emisi (sumber emisi, cerobong, sistem pengendali)","Data desain proses & neraca massa (basis 6.000 BPD)","Peta titik pemantauan emisi & koordinat","Dokumen FEED/DED terkait sumber emisi","Rencana pemantauan emisi / sistem CEMS (bila diwajibkan)"],"judul_en":"Technical Approval (Pertek) — Emission Standards"},{"id":"2b","grup":"A","judul":"Persetujuan Teknis (Pertek) Pemenuhan Baku Mutu Air Limbah","instansi":"Kementerian Lingkungan Hidup (KLH) — Dit. Pengendalian Pencemaran Air.","sistem":"AMDALNET + penilaian substansi/uji kelayakan Pertek.","dasar":"PP 22/2021; PermenLHK 5/2021.","durasi":"± 50 hari kerja penilaian substansi (di luar penyusunan kajian ± 2–4 bulan). Target: Jul 2026.","vendor":"Konsultan lingkungan/Pertek bersertifikat.","catatan":"Diproses TERPISAH. Selaraskan titik penaatan & badan air penerima dengan Izin SDA (no.8). Follow-up respon KLH terkait arahan Pertek air limbah. Prasyarat & lampiran wajib AMDAL.","mulai":"Feb 2026","terbit":"Jul 2026","aksi":"BERJALAN","status0":"berjalan","alur":["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian teknis pemenuhan baku mutu air limbah.","Koordinasi & penetapan jenis dokumen Pertek air limbah dari KLH.","Pengajuan & validasi kajian ke KLH via AMDALNET.","Sidang/penilaian substansi (uji kelayakan teknis) & asistensi perbaikan.","Penerbitan Pertek Air Limbah."],"dokumen":["Kajian teknis pemenuhan baku mutu air limbah (sumber, IPAL, titik penaatan, badan air penerima)","Neraca air & desain IPAL","Titik pembuangan (outfall) & koordinat","Data kualitas badan air penerima","Dokumen FEED/DED IPAL"],"judul_en":"Technical Approval (Pertek) — Wastewater Standards"},{"id":"2c","grup":"A","judul":"Rincian Teknis (Rintek) Pengelolaan Limbah B3","instansi":"Kementerian Lingkungan Hidup (KLH) — Dit. Pengelolaan Limbah B3.","sistem":"AMDALNET; dimuat dalam Persetujuan Lingkungan.","dasar":"PP 22/2021; PermenLHK 6/2021 (Pengelolaan Limbah B3).","durasi":"Penyusunan & penilaian ± 2–3 bulan. Target: Jul 2026.","vendor":"Konsultan lingkungan/LB3 bersertifikat.","catatan":"Diproses TERPISAH (rincian teknis tersendiri untuk penyimpanan/pengelolaan LB3). Penyusunan kajian Rintek LB3 (jenis, neraca, TPS LB3). Menjadi bagian/lampiran Persetujuan Lingkungan.","mulai":"Feb 2026","terbit":"Jul 2026","aksi":"BERJALAN","status0":"berjalan","alur":["Penyiapan DP3 & penyusunan rincian teknis pengelolaan LB3.","Identifikasi jenis, sumber & neraca Limbah B3.","Desain TPS LB3 & tata kelola (penyimpanan, simbol, tanggap darurat).","Pengajuan via AMDALNET / dimuat dalam dokumen lingkungan.","Penetapan Rincian Teknis LB3."],"dokumen":["Identifikasi jenis & sumber Limbah B3","Neraca Limbah B3","Desain & lokasi TPS LB3 + koordinat","SOP pengelolaan & tanggap darurat LB3","Rencana kerja sama pihak ketiga pengelola LB3 (bila ada)"],"judul_en":"Technical Details (Rintek) — Hazardous Waste (LB3) Management"},{"id":"3","grup":"A","judul":"Persetujuan Lingkungan (AMDAL: KA, ANDAL, RKL-RPL)","instansi":"KLH (Persetujuan Lingkungan via Tim Uji Kelayakan/TUK).","sistem":"AMDALNET (terintegrasi OSS-RBA).","dasar":"PP 22/2021; PermenLHK 4/2021 (daftar wajib AMDAL); PermenLHK 18/2021 (uji kelayakan).","durasi":"Total ± 9–12 bulan (penyusunan + ± 90 HK proses penilaian). Target: Nov 2026.","vendor":"LPJP/konsultan AMDAL bersertifikat KLH (tim penyusun bersertifikat kompetensi).","catatan":"Perizinan KRITIS — prasyarat dasar OSS & banyak izin hilir. Pertek Emisi/Air Limbah & Rintek LB3 (no.2a/2b/2c) dilampirkan sebagai prasyarat; ANDALALIN (no.3b) berjalan paralel. In-progress pengumpulan data sampling & survei.","mulai":"Apr 2026","terbit":"Nov 2026","aksi":"BERJALAN","status0":"berjalan","alur":["Penyiapan DP3 & pengadaan konsultan penyusun AMDAL (LPJP bersertifikat).","Penapisan mandiri di AMDALNET → konfirmasi wajib AMDAL.","Penyusunan & pemeriksaan Formulir Kerangka Acuan (KA) — maks. ± 10 HK.","Pengumuman & konsultasi publik (pelibatan masyarakat terdampak).","Penyusunan ANDAL & RKL-RPL berbasis sampling/survei; lampirkan Pertek & Rintek.","Permohonan & validasi ke KLH; penilaian substansi oleh TUK — maks. ± 50 HK.","Sidang & asistensi perbaikan pasca-sidang.","Penerbitan Persetujuan Lingkungan (SKKL) + Persyaratan Dasar otomatis di OSS."],"dokumen":["Hasil penapisan AMDALNET","Formulir Kerangka Acuan (KA-ANDAL)","Dokumen ANDAL + RKL-RPL lengkap","Pertek Emisi, Pertek Air Limbah, Rintek LB3 (sebagai prasyarat)","Bukti KKPR/PKKPRL (kesesuaian ruang)","Data sampling & survei (kualitas udara/air/tanah, sosial)","Bukti pengumuman & berita acara konsultasi publik","Sertifikat kompetensi penyusun AMDAL (tim)"],"judul_en":"Environmental Approval (AMDAL: ToR, ANDAL, RKL-RPL)"},{"id":"3b","grup":"A","judul":"Rekomendasi ANDALALIN (Analisis Dampak Lalu Lintas)","instansi":"Kementerian Perhubungan / Dinas Perhubungan (sesuai kewenangan jalan terdampak).","sistem":"Permohonan ke instansi perhubungan; melengkapi dokumen lingkungan.","dasar":"UU 22/2009 (LLAJ); PM 17/2021 (ANDALALIN).","durasi":"± 2–4 bulan (paralel dengan AMDAL). Target: Nov 2026.","vendor":"Konsultan transportasi/lalu lintas bersertifikat.","catatan":"Diproses TERPISAH dari AMDAL namun berjalan PARALEL dan melengkapi dokumen lingkungan. Berdasarkan bangkitan/tarikan lalu lintas proyek.","mulai":"Apr 2026","terbit":"Nov 2026","aksi":"BERJALAN","status0":"berjalan","alur":["Survei lalu lintas eksisting & kajian bangkitan/tarikan.","Penyusunan dokumen ANDALALIN sesuai kelas dampak.","Pengajuan ke instansi perhubungan.","Penilaian & penetapan kewajiban penanganan dampak.","Penerbitan Rekomendasi/Persetujuan ANDALALIN."],"dokumen":["Data survei lalu lintas eksisting","Analisis bangkitan/tarikan & kinerja simpang/ruas","Rencana manajemen & rekayasa lalu lintas","Rencana akses keluar-masuk kawasan","Gambar tapak & sirkulasi internal"],"judul_en":"ANDALALIN Recommendation (Traffic Impact Analysis)"},{"id":"4","grup":"B","judul":"Izin/Persetujuan Pembangunan TUKS (Terminal Untuk Kepentingan Sendiri)","instansi":"Kementerian Perhubungan — Ditjen Perhubungan Laut (Hubla); rekomendasi Syahbandar pada KSOP Cilacap.","sistem":"Aplikasi SEHATI (sehati.hubla.dephub.go.id) — beralih ke MaritimHub (kemenhub.go.id) sejak 1 Mei 2026. Diawali Berita Acara Peninjauan.","dasar":"UU 17/2008 (Pelayaran); PP 31/2021 (Kepelabuhanan); PM 51/2011 jo. PM 71/2016 (Tersus & TUKS); SE-DJPL 19/2022.","durasi":"± 6–9 bulan termasuk survei & penyusunan DP3. Target: Agustus 2027.","vendor":"Konsultan kepelabuhanan/maritim + surveyor hidro-oseanografi tersertifikasi; biro jasa perizinan Hubla.","catatan":"Catatan PPTX: perlu kepastian membangun jetty baru atau menggunakan jetty eksisting + audiensi dengan BBWS. Keputusan ini menjadi GATING ITEM bagi izin no. 5, 6, 7, dan 16.","mulai":"Jun–Agu 2026","terbit":"Sep 2027","aksi":"SEKARANG","alur":["Penetapan keputusan strategis: bangun jetty baru atau gunakan/modifikasi jetty eksisting (penentu seluruh jalur izin maritim).","Penyiapan DP3, pengadaan konsultan, survei hidro-oseanografi (standar IHO S-44 & SNI 7646:2010) + bathimetri.","Audiensi/koordinasi dengan BBWS & KSOP setempat.","Pemenuhan tahapan Berita Acara Peninjauan oleh tim teknis Ditjen Hubla.","Pengajuan permohonan PB-UMKU Pembangunan TUKS via SEHATI/MaritimHub.","Evaluasi aspek kegiatan usaha, transportasi, kepelabuhanan & keselamatan pelayaran.","Penerbitan persetujuan penetapan lokasi & Izin Pembangunan TUKS."],"dokumen":["Surat permohonan + NIB & akta perusahaan","Persetujuan penetapan lokasi TUKS (bila baru)","Rencana volume bongkar muat, frekuensi & ukuran kapal","Gambar denah/tampak/potongan/ukuran konstruksi + koordinat geografis min. 4 titik (2 di perairan, 2 di darat)","Rencana alur-pelayaran & Sarana Bantu Navigasi Pelayaran (SBNP)","Laporan survei hidro-oseanografi (IHO S-44) & peta bathimetri bertanda tangan pelaksana survei","Rekomendasi Syahbandar KSOP terdekat (alur pelayaran & SBNP)","Hasil survei kondisi tanah & kajian keselamatan pelayaran","Dokumen lingkungan (Persetujuan Lingkungan) & PKKPRL"],"status0":"belum","judul_en":"TUKS Construction Permit (Private-Use Terminal)"},{"id":"6","grup":"B","judul":"SIKK / Persetujuan Kegiatan Kerja Keruk (PK3)","instansi":"Kementerian Perhubungan — Ditjen Hubla (penerbitan); rekomendasi KSOP & Distrik Navigasi (Disnav) Cilacap.","sistem":"OSS (KBLI 42914/43210) + SEHATI/MaritimHub. Untuk volume tertentu terbit sebagai Persetujuan Kegiatan Kerja Keruk.","dasar":"UU 17/2008; PP 5/2010 (Kenavigasian); PM 125/2018 jo. PM 53/2021 (Pengerukan & Reklamasi).","durasi":"± 2–4 bulan. Target: Jan 2027.","vendor":"Kontraktor pengerukan ber-IUPR (Izin Usaha Pengerukan & Reklamasi); konsultan/biro jasa Hubla untuk SIKK.","catatan":"Catatan PPTX: SIKK direncanakan untuk dredging area jetty konstruksi. Hanya diperlukan bila ada pekerjaan keruk (sangat tergantung keputusan jetty baru vs eksisting).","mulai":"Sep 2027","terbit":"Des 2027","aksi":"SEKARANG","alur":["Penyusunan rencana pengerukan area jetty/alur (volume, kedalaman desain, lokasi buang).","Survei: predredge sounding, penyelidikan tanah, pengamatan arus di lokasi buang.","Permohonan rekomendasi teknis ke Ditjen Hubla + pertimbangan KSOP/Disnav setempat.","Pengajuan SIKK/PK3 melalui sistem dan pembayaran PNBP.","Penerbitan Persetujuan Kegiatan Kerja Keruk."],"dokumen":["Surat permohonan + Surat Pernyataan Keabsahan Dokumen (materai)","NIB, NPWP, akta perusahaan","Formulir data teknis kegiatan keruk + kemiringan (slope) alur","Peta laut lokasi keruk + titik koordinat geografis (persetujuan Penyelenggara Pelabuhan)","Peta predredge sounding & profil/potongan melintang + volume keruk","Hasil penyelidikan tanah (jenis & struktur)","Hasil pengukuran & pengamatan arus di daerah buang","Dokumen lingkungan (AMDAL/Pertek) terkait kegiatan keruk","Bukti bayar PNBP"],"status0":"belum","judul_en":"Dredging Work Approval (SIKK/PK3)"},{"id":"5","grup":"B","judul":"Izin Pengoperasian TUKS / Izin Operasional Jetty","instansi":"Kementerian Perhubungan — Ditjen Hubla / KSOP Cilacap.","sistem":"SEHATI/MaritimHub (PB-UMKU Pengoperasian), setelah Berita Acara Peninjauan pengoperasian.","dasar":"UU 17/2008; PP 31/2021; PM 51/2011 jo. PM 71/2016; SE-DJPL 19/2022.","durasi":"± 3–6 bulan setelah konstruksi selesai. Target: Agustus 2029.","vendor":"Konsultan kepelabuhanan; biro jasa perizinan Hubla.","catatan":"Catatan PPTX: dibutuhkan apabila membangun jetty baru / modifikasi peningkatan kapasitas jetty eksisting. Mengikuti penyelesaian konstruksi (deadline operasi 2029).","mulai":"Des 2028","terbit":"Agu 2029","aksi":"TERJADWAL","alur":["Penyelesaian konstruksi jetty/TUKS sesuai izin pembangunan.","Penyiapan DP3 & pengadaan konsultan (bila perlu kajian operasional).","Pemenuhan tahapan Berita Acara Peninjauan pengoperasian oleh tim teknis Hubla.","Pengajuan permohonan Pengoperasian TUKS via SEHATI/MaritimHub.","Evaluasi kelayakan teknis fasilitas, keselamatan pelayaran & lingkungan.","Penerbitan Izin Pengoperasian TUKS."],"dokumen":["Izin Pembangunan TUKS (no. 4) yang telah terbit","As-built drawing fasilitas TUKS/jetty","Berita Acara hasil peninjauan/uji fungsi fasilitas","SBNP terpasang & rekomendasi keselamatan pelayaran","Dokumen lingkungan operasional (RKL-RPL)","Data spesifikasi kapal & rencana operasi bongkar muat"],"status0":"belum","judul_en":"TUKS Operation Permit / Jetty Operational Permit"},{"id":"16","grup":"B","judul":"Izin Usaha Bongkar Muat (BUBM) Barang","instansi":"KSOP Cilacap / Ditjen Hubla (untuk usaha bongkar muat); terintegrasi OSS.","sistem":"OSS-RBA + sistem Hubla.","dasar":"UU 17/2008; PM 152/2016 jo. PM 31/2021 (Bongkar Muat Barang dari & ke Kapal).","durasi":"± 1–2 bulan.","vendor":"Biro jasa perizinan kepelabuhanan.","catatan":"Catatan PPTX: belum ada highlight/target tanggal. Perlu konfirmasi apakah bongkar muat dilakukan sendiri (butuh izin) atau diserahkan ke PBM pihak ketiga.","mulai":"Sebelum operasi","terbit":"Agu 2029","aksi":"TERJADWAL","alur":["Penetapan skema bongkar muat (mandiri sebagai pemilik TUKS atau melalui PBM berizin).","Penyiapan persyaratan badan usaha & peralatan bongkar muat.","Pengajuan izin usaha bongkar muat via OSS/KSOP.","Verifikasi & penerbitan izin."],"dokumen":["NIB & akta perusahaan","Bukti kepemilikan/penguasaan peralatan bongkar muat","Penetapan/izin TUKS terkait","Tenaga ahli/operator bersertifikat","Dokumen domisili & legalitas usaha"],"status0":"belum","judul_en":"Loading/Unloading Business Permit (BUBM)"},{"id":"12","grup":"C","judul":"PBG — Persetujuan Bangunan Gedung","instansi":"Pemerintah Daerah Cilacap — DPMPTSP / Dinas PUPR, melalui Tim Profesi Ahli (TPA).","sistem":"SIMBG (simbg.pu.go.id).","dasar":"UU 28/2002 (Bangunan Gedung) jo. UU 6/2023; PP 16/2021; PermenPUPR 27/2018.","durasi":"± 28 hari kerja setelah dokumen & rekomendasi TPA lengkap. Target: Sept 2027.","vendor":"Konsultan perencana bangunan/arsitektur bersertifikat; konsultan MK.","catatan":"Catatan PPTX: perlu kepastian pembangunan Lab dan Warehouse. PBG prasyarat untuk SLF (no. 13).","mulai":"Jan 2027","terbit":"Sep 2027","aksi":"TERJADWAL","alur":["Penetapan lingkup bangunan (process building, lab, warehouse, control room, dll).","Penyiapan DP3 & pengadaan konsultan perencana/arsitek.","Penyusunan dokumen rencana teknis (arsitektur, struktur, MEP) sesuai standar.","Pengajuan PBG via SIMBG + pemeriksaan dokumen oleh TPA/TPT.","Pemenuhan rekomendasi TPA & perhitungan retribusi.","Penerbitan PBG."],"dokumen":["Data pemohon (NIB, akta) & bukti kepemilikan/penguasaan tanah","KKPR/KRK (Keterangan Rencana Kota)","Dokumen rencana teknis: gambar arsitektur, struktur, mekanikal-elektrikal-plumbing","Perhitungan struktur & spesifikasi teknis","Dokumen lingkungan (Persetujuan Lingkungan)","Rekomendasi/kajian KKOP bila ada bangunan/flare tinggi (lihat no. 17)"],"status0":"belum","judul_en":"PBG — Building Approval"},{"id":"17","grup":"C","judul":"Izin Ketinggian Bangunan/Flare dalam KKOP (Kawasan Keselamatan Operasi Penerbangan)","instansi":"Kementerian Perhubungan — Kantor Otoritas Bandara Wilayah (di bawah Ditjen Perhubungan Udara/Hubud).","sistem":"Permohonan ke Kantor Otoritas Bandara + kajian teknis aeronautika.","dasar":"UU 1/2009 (Penerbangan); KM 49/2000 / peraturan KKOP bandara terkait; standar ICAO Annex 14.","durasi":"± 1–3 bulan (kajian aeronautika). Target: indikatif 2028.","vendor":"Konsultan KKOP/aeronautika; biro jasa perizinan Hubud.","catatan":"Catatan PPTX (slide 6): 'Penerbitan Izin Ketinggian Flare'. Wajib bila flare/struktur tinggi berada dalam KKOP — verifikasi dengan peta KKOP bandara terdekat Cilacap. Output menjadi pendukung PBG.","mulai":"Jan 2027","terbit":"Jun 2027","aksi":"TERJADWAL","alur":["Identifikasi posisi flare/struktur tinggi terhadap KKOP bandara terdekat (radius s/d 15 km).","Survei lokasi & data ketinggian rencana (flare stack, cerobong, struktur tinggi).","Penyusunan kajian KKOP (analisis terhadap permukaan batas penghalang).","Pengajuan permohonan izin/rekomendasi ketinggian ke Kantor Otoritas Bandara.","Evaluasi aeronautika & penerbitan persetujuan ketinggian (atau syarat obstacle light/marking)."],"dokumen":["Surat permohonan + NIB & NPWP","Peta lokasi & koordinat geografis (WGS-84) struktur tinggi","Data rencana ketinggian flare/bangunan (elevasi MSL)","Gambar rencana struktur","Persetujuan dari Komandan Pangkalan (bila bandara enclave militer)","Kajian KKOP / aeronautical study"],"status0":"belum","judul_en":"Building/Flare Height Permit within KKOP (Aviation Safety Zone)"},{"id":"13","grup":"C","judul":"SLF — Sertifikat Laik Fungsi (Bangunan)","instansi":"Pemerintah Daerah Cilacap — DPMPTSP / Dinas PUPR.","sistem":"SIMBG (simbg.pu.go.id), setelah konstruksi & pemeriksaan kelaikan.","dasar":"UU 28/2002 jo. UU 6/2023; PP 16/2021.","durasi":"± 1–2 bulan setelah konstruksi & pemeriksaan. Target: Mei 2029.","vendor":"Pengkaji teknis bangunan bersertifikat; konsultan MK.","catatan":"Catatan PPTX: izin operasional gedung. Prasyarat operasional fasilitas (lab/warehouse/bangunan).","mulai":"Okt 2028","terbit":"Mar 2029","aksi":"TERJADWAL","alur":["Penyelesaian konstruksi bangunan sesuai PBG.","Penyiapan DP3/pengkaji teknis (bila diperlukan pemeriksaan oleh Pengkaji Teknis bangunan).","Pemeriksaan kelaikan fungsi bangunan (struktur, keselamatan, kesehatan, kenyamanan, kemudahan).","Pengajuan SLF via SIMBG + lampiran as-built & hasil uji.","Penerbitan SLF."],"dokumen":["PBG yang telah terbit (no. 12)","As-built drawing & laporan pengawasan konstruksi (MK)","Hasil uji/komisioning sistem bangunan (proteksi kebakaran, kelistrikan, dll)","Surat pernyataan kelaikan dari pengkaji teknis / penyedia jasa","Dokumentasi bangunan terbangun"],"status0":"belum","judul_en":"SLF — Certificate of Building Worthiness"},{"id":"14","grup":"D","judul":"Izin Usaha Sementara Pengolahan Migas","instansi":"Kementerian ESDM — Ditjen Migas (Direktorat Pembinaan Usaha Hilir Migas).","sistem":"OSS-RBA + perizinan.esdm.go.id (perizinan terintegrasi ESDM).","dasar":"UU 22/2001 jo. UU 6/2023; Permen ESDM 5/2021 (perizinan berusaha ESDM); Permen ESDM 29/2017 (perizinan migas).","durasi":"SLA ± 15 hari kerja setelah dokumen lengkap. Target: Agustus 2027.","vendor":"Konsultan/biro jasa perizinan migas; kantor hukum spesialis migas.","catatan":"Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Izin sementara menjadi dasar membangun fasilitas; berlaku terbatas (umumnya 2 tahun) sebelum izin tetap.","mulai":"Des 2026","terbit":"Sep 2027","aksi":"SEGERA","alur":["Pemenuhan NIB dengan KBLI pengolahan (mis. 19211/19214/35201) & akun OSS.","FGD/koordinasi dengan Ditjen Migas & EBTKE (terkait skema biorefinery).","Input persyaratan administrasi & izin dasar di OSS.","Pemenuhan persyaratan teknis di perizinan.esdm.go.id.","Evaluasi Ditjen Migas → penerbitan Izin Usaha Sementara (untuk membangun sarana & fasilitas)."],"dokumen":["NIB (KBLI pengolahan migas) & akun OSS","Akta pendirian & perubahan (disahkan Kemenkumham)","Studi kelayakan / rencana pembangunan kilang (kapasitas 6.000 BPD)","Rencana sarana & fasilitas pengolahan + lay-out","Kesanggupan memenuhi aspek K3, kesehatan kerja & pengelolaan LH","Kesediaan diinspeksi lapangan; pernyataan bebas konflik hukum","Persetujuan Lingkungan (atau bukti proses)"],"status0":"belum","judul_en":"Temporary Oil & Gas Processing Business Permit"},{"id":"15","grup":"D","judul":"Izin Usaha (Tetap) Pengolahan Migas","instansi":"Kementerian ESDM — Ditjen Migas (Direktorat Pembinaan Usaha Hilir Migas).","sistem":"OSS-RBA + perizinan.esdm.go.id.","dasar":"UU 22/2001 jo. UU 6/2023; Permen ESDM 5/2021; Permen ESDM 29/2017.","durasi":"Mengikuti penyelesaian konstruksi, uji coba & inspeksi. Target: Mei 2029.","vendor":"Konsultan/biro jasa perizinan migas; kantor hukum spesialis migas.","catatan":"Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Merupakan izin operasi final untuk kilang.","mulai":"Mar 2028","terbit":"Mei 2029","aksi":"TERJADWAL","alur":["Penyelesaian pembangunan sarana & fasilitas sesuai Izin Usaha Sementara.","Uji coba/komisioning fasilitas & pemenuhan kewajiban izin sementara.","Inspeksi lapangan oleh Ditjen Migas.","Pengajuan Izin Usaha Pengolahan (tetap) via perizinan.esdm.go.id.","Penerbitan Izin Usaha Pengolahan Migas (berlaku s/d 30 tahun, dapat diperpanjang)."],"dokumen":["Izin Usaha Sementara yang masih berlaku (no. 14)","Bukti penyelesaian pembangunan sarana & fasilitas","Hasil uji coba/komisioning & kalibrasi fasilitas","SLO/Persetujuan Layak Operasi instalasi (no. 11)","Persetujuan Lingkungan & SLF terkait","Laporan pemenuhan kewajiban izin sementara"],"status0":"belum","judul_en":"Oil & Gas Processing Business Permit (Permanent)"},{"id":"10","grup":"D","judul":"Izin Usaha Niaga/Pengolahan Bahan Bakar Nabati (BBN)","instansi":"Kementerian ESDM — Ditjen EBTKE (Energi Baru, Terbarukan & Konservasi Energi).","sistem":"OSS-RBA + perizinan.esdm.go.id (sektor EBTKE).","dasar":"UU 30/2007 (Energi); UU 6/2023; PP 5/2021; peraturan ESDM/EBTKE tentang BBN.","durasi":"± 15–30 hari kerja setelah dokumen lengkap. Target: Mei 2029.","vendor":"Konsultan/biro jasa perizinan energi (EBTKE).","catatan":"Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Klasifikasi produk (BBN vs hasil olahan migas) menentukan apakah izin EBTKE dan/atau Migas yang berlaku — selesaikan lebih dulu di FGD.","mulai":"Agu–Okt 2028","terbit":"Mei 2029","aksi":"TERJADWAL","alur":["FGD/koordinasi dengan Ditjen EBTKE & Migas (penentuan klasifikasi produk biorefinery sebagai BBN).","Pemenuhan NIB dengan KBLI terkait BBN & akun OSS.","Input persyaratan administrasi & teknis (kapasitas, bahan baku nabati, spesifikasi produk).","Evaluasi Ditjen EBTKE.","Penerbitan Izin Usaha BBN."],"dokumen":["NIB & akun OSS (KBLI BBN)","Akta perusahaan & legalitas","Data kapasitas produksi & jenis BBN (mis. HVO/green diesel)","Sumber & rencana pasokan bahan baku nabati","Spesifikasi/standar mutu produk (hasil uji lab)","Persetujuan Lingkungan terkait"],"status0":"belum","judul_en":"Biofuel (BBN) Business Permit"},{"id":"11","grup":"D","judul":"SLO — Sertifikat Laik Operasi / Persetujuan Layak Operasi","instansi":"Ditjen Migas — Persetujuan Layak Operasi (PLO) instalasi migas; dan/atau Ditjen Ketenagalistrikan via Lembaga Inspeksi Teknik (LIT) terakreditasi untuk instalasi tenaga listrik.","sistem":"Inspeksi oleh LIT/instansi → penerbitan sertifikat.","dasar":"UU 30/2007 & UU 30/2009 (Ketenagalistrikan); UU 22/2001 (Migas); PermenLHK 5/2021 (SLO emisi bila relevan); peraturan K3 migas.","durasi":"± 1–3 bulan (inspeksi setelah konstruksi). Target: Juli 2029.","vendor":"Lembaga Inspeksi Teknik (LIT) terakreditasi KAN/Ditjen Migas/Gatrik.","catatan":"Catatan PPTX: instansi LIT. SLO/PLO menjadi prasyarat Izin Usaha Pengolahan Migas tetap (no. 15) dan operasi.","mulai":"Okt 2028","terbit":"Mar 2029","aksi":"TERJADWAL","alur":["Penyelesaian konstruksi & komisioning instalasi (proses, listrik, emisi).","Penunjukan Lembaga Inspeksi Teknik (LIT) terakreditasi.","Inspeksi & pengujian kelaikan instalasi.","Penerbitan rekomendasi kelaikan oleh LIT.","Penerbitan SLO / Persetujuan Layak Operasi oleh instansi berwenang (Ditjen Migas/Gatrik)."],"dokumen":["As-built & data desain instalasi (proses, kelistrikan, instrumentasi)","Hasil komisioning & pengujian","Sertifikat peralatan & material (mill cert, kalibrasi)","Dokumen K3 & prosedur operasi","Permohonan inspeksi ke LIT terakreditasi"],"status0":"belum","judul_en":"Operational Worthiness Certificate (SLO/PLO)"}];
+  if (!window.supabase?.createClient) {
+    document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
+  }
+</script>
+<script>
+const PERMITS = [{"id": "1", "grup": "A", "judul": "PIL — Penyajian Informasi Lingkungan — Owner (usulan)", "instansi": "Kementerian Lingkungan Hidup (KLH), melalui Pusat Pengendalian Dampak Lingkungan Usaha & Kegiatan (PDLUK).", "sistem": "Surat permohonan + sistem AMDALNET.", "dasar": "PP 22/2021 tentang Penyelenggaraan Perlindungan & Pengelolaan Lingkungan Hidup.", "durasi": "± 2–4 minggu. STATUS: SELESAI (April 2026).", "vendor": "Konsultan AMDAL bersertifikat (LPJP terdaftar KLH). Umumnya menjadi paket dengan penyusunan AMDAL.", "catatan": "Sudah DONE per April 2026. Output PIL menjadi dasar penentuan kewajiban AMDAL dan ruang lingkup Pertek. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Feb 2026", "terbit": "Apr 2026", "aksi": "SELESAI", "alur": ["Penyiapan DP3 (Dokumen Pengadaan/Penyedia Jasa Penyusun) dan pengadaan konsultan penyusun.", "Kick-off meeting dan penyusunan dokumen PIL (gambaran rencana kegiatan & informasi awal lingkungan).", "Permohonan Surat Arahan ke PDLUK-KLH untuk penetapan jenis dokumen lingkungan.", "KLH menerbitkan arahan/penetapan jenis dokumen lingkungan (AMDAL/UKL-UPL)."], "dokumen": ["Surat permohonan PIL ke KLH", "Deskripsi rencana usaha/kegiatan (kapasitas 6.000 BPD, lingkup process unit, utilitas, tank farm, offsite, jetty)", "Peta lokasi & tapak proyek + titik koordinat", "Bukti kesesuaian tata ruang (KKPR) — dapat referensi tapak eksisting", "Profil singkat pemrakarsa / akta perusahaan / NIB"], "status0": "selesai", "judul_en": "EIP — Environmental Information Submission — Owner (usulan)"}, {"id": "9", "grup": "A", "judul": "KKPR Darat — Kesesuaian Kegiatan Pemanfaatan Ruang — Owner", "instansi": "Kementerian ATR/BPN & Pemda Cilacap, terintegrasi melalui sistem OSS-RBA.", "sistem": "OSS-RBA (oss.go.id) — otomatis (KKKPR via RDTR) atau penilaian (PKKPR).", "dasar": "UU 6/2023 (Cipta Kerja); PP 21/2021 tentang Penyelenggaraan Penataan Ruang. PP 28/2025 (persyaratan dasar).", "durasi": "Instan (KKKPR) hingga ± 20 hari kerja (PKKPR).", "vendor": "Dapat diurus mandiri tim perizinan; konsultan tata ruang membantu bila perlu penilaian PKKPR.", "catatan": "Catatan PPTX: dapat menggunakan KKPR eksisting karena tapak sudah termasuk proyek sebelumnya. WAJIB diverifikasi bahwa cakupan KKPR eksisting mencakup seluruh fasilitas baru (lab, warehouse, jetty area). Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "2026 (verifikasi)", "terbit": "Pakai eksisting", "aksi": "BERJALAN", "alur": ["Input kode KBLI rencana usaha (mis. 19211/19214/35201) dan data lokasi (shapefile tapak) di OSS.", "Jika lokasi tercakup RDTR terintegrasi OSS → terbit KKKPR otomatis.", "Jika tidak ada RDTR → ajukan PKKPR, sistem meneruskan ke penilaian K/L/Pemda (asas berjenjang & komplementer).", "Terbit dokumen KKPR sebagai persyaratan dasar berusaha."], "dokumen": ["NIB aktif & akun OSS", "Kode KBLI rencana kegiatan", "Koordinat/shapefile tapak proyek (polygon)", "Rencana penggunaan ruang / site plan ringkas", "Dokumen KKPR/IPR eksisting (untuk verifikasi cakupan tapak)"], "status0": "berjalan", "judul_en": "KKPR — Land Spatial Use Suitability — Owner"}, {"id": "7", "grup": "A", "judul": "PKKPRL — Persetujuan Kesesuaian Kegiatan Pemanfaatan Ruang Laut — Owner (usulan)", "instansi": "Kementerian Kelautan & Perikanan (KKP) — Ditjen Pengelolaan Ruang Laut (PKRL).", "sistem": "OSS-RBA terintegrasi sistem KKP. Tahapan: pendaftaran → penilaian (verifikasi teknis) → penerbitan.", "dasar": "UU 6/2023; PP 21/2021; PermenKP 28/2021 tentang Penyelenggaraan Penataan Ruang Laut; Kepdirjen PKRL 50/2023.", "durasi": "± 3–6 bulan termasuk penyusunan kajian. Penolakan disampaikan maks. 14 hari sejak pendaftaran lengkap.", "vendor": "Konsultan KKPRL berpengalaman (mis. PT Citra Melati Alam Prima dan konsultan kelautan sejenis) yang mampu menyusun kajian hidro-oseanografi & peta SHP.", "catatan": "Catatan PPTX: perlu kepastian membangun jetty baru atau menggunakan jetty eksisting. PKKPRL hanya diperlukan bila ada bangunan/instalasi menetap di ruang laut (jetty baru/modifikasi). [Update 30 Des 2026] Loading produk direncanakan memakai jetty eksisting dengan loading arm baru. PKKPRL baru kemungkinan tidak diperlukan bila tidak ada pemanfaatan ruang laut baru; verifikasi PKKPRL/legalitas eksisting. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Mei–Sep 2026", "terbit": "Okt 2026", "aksi": "SEGERA", "alur": ["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian (peta SHP area, hidro-oseanografi, kondisi ekosistem terkini).", "Pendaftaran permohonan PKKPRL untuk kegiatan berusaha melalui OSS.", "Penilaian oleh KKP: kesesuaian lokasi terhadap RTR/RZ secara berjenjang & komplementer + verifikasi teknis lapangan.", "Bila disetujui → terbit perintah pembayaran PNBP (bayar maks. 21 hari sejak perintah).", "Penerbitan dokumen PKKPRL (dapat diunduh setelah PNBP lunas)."], "dokumen": ["NIB & akun OSS aktif", "Peta lokasi dengan koordinat lintang/bujur (min. 3 titik)", "Rencana tapak (site plan) bangunan & instalasi di laut + fasilitas penunjang (jetty)", "Informasi pemanfaatan ruang laut di sekitar lokasi (aktivitas masyarakat & jaraknya)", "Data kondisi terkini lokasi: ekosistem, hidrografi & oseanografi", "Peta SHP area pengajuan (format shapefile)"], "status0": "belum", "judul_en": "PKKPRL — Marine Spatial Use Suitability Approval — Owner (usulan)"}, {"id": "8", "grup": "A", "judul": "Izin/Persetujuan Penggunaan Sumber Daya Air (SDA) — Owner (usulan)", "instansi": "Kementerian PU — Balai Besar Wilayah Sungai (BBWS) Serayu-Opak / Direktorat SDA (sesuai kewenangan WS).", "sistem": "Permohonan ke BBWS + sistem perizinan SDA (SIPPA/online).", "dasar": "UU 17/2019 tentang Sumber Daya Air; PP turunannya; PermenPUPR 01/2021 tentang perizinan penggunaan SDA.", "durasi": "± 3–6 bulan.", "vendor": "Konsultan SDA/hidrologi; sering dipaketkan dengan konsultan lingkungan.", "catatan": "Catatan PPTX: in-progress pengumpulan persyaratan. Selaraskan titik intake/outfall dengan Pertek air limbah dan koordinasi BBWS (terkait juga audiensi jetty/BBWS). Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Berjalan 2026", "terbit": "Mar 2027", "aksi": "BERJALAN", "alur": ["Pengumpulan persyaratan & data teknis kebutuhan air (debit, sumber, neraca air).", "Audiensi/koordinasi dengan BBWS terkait titik pengambilan & pembuangan.", "Pengajuan permohonan persetujuan penggunaan SDA ke BBWS.", "Verifikasi teknis & rekomendasi teknis dari BBWS.", "Penerbitan Persetujuan Penggunaan SDA / izin pengusahaan SDA."], "dokumen": ["Surat permohonan + identitas pemrakarsa (NIB)", "Rencana kebutuhan air (debit pengambilan, neraca air) & peruntukan", "Gambar/skema bangunan pengambilan & pembuangan (intake/outfall) + koordinat", "Dokumen lingkungan terkait (Pertek air limbah & Persetujuan Lingkungan)", "Kajian teknis sumber air & dampak terhadap WS"], "status0": "berjalan", "judul_en": "Water Resources (SDA) Use Approval — Owner (usulan)"}, {"id": "2a", "grup": "A", "judul": "Persetujuan Teknis (Pertek) Pemenuhan Baku Mutu Emisi — Owner", "instansi": "Kementerian Lingkungan Hidup (KLH) — Dit. Pengendalian Pencemaran Udara.", "sistem": "AMDALNET + penilaian substansi/uji kelayakan Pertek.", "dasar": "PP 22/2021; PermenLHK 5/2021 (Pertek & SLO bidang emisi).", "durasi": "± 50 hari kerja penilaian substansi (di luar penyusunan kajian ± 2–4 bulan). Target: Jul 2026.", "vendor": "Konsultan lingkungan/Pertek bersertifikat.", "catatan": "Diproses TERPISAH dari Pertek Air Limbah & Rintek LB3 (kajian & penilaian substansi tersendiri). Follow-up jadwal sidang Pertek Emisi. Menjadi prasyarat & lampiran wajib Persetujuan Lingkungan (AMDAL). Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "Feb 2026", "terbit": "Jul 2026", "aksi": "BERJALAN", "status0": "berjalan", "alur": ["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian teknis pemenuhan baku mutu emisi.", "Koordinasi & penetapan jenis dokumen Pertek emisi dari KLH.", "Pengajuan & validasi kajian ke KLH via AMDALNET.", "Sidang/penilaian substansi (uji kelayakan teknis) & asistensi perbaikan.", "Penerbitan Pertek Emisi (dasar SLO bidang emisi saat operasi)."], "dokumen": ["Kajian teknis pemenuhan baku mutu emisi (sumber emisi, cerobong, sistem pengendali)", "Data desain proses & neraca massa (basis 6.000 BPD)", "Peta titik pemantauan emisi & koordinat", "Dokumen FEED/DED terkait sumber emisi", "Rencana pemantauan emisi / sistem CEMS (bila diwajibkan)"], "judul_en": "Technical Approval (Pertek) — Emission Standards — Owner"}, {"id": "2b", "grup": "A", "judul": "Persetujuan Teknis (Pertek) Pemenuhan Baku Mutu Air Limbah — Owner", "instansi": "Kementerian Lingkungan Hidup (KLH) — Dit. Pengendalian Pencemaran Air.", "sistem": "AMDALNET + penilaian substansi/uji kelayakan Pertek.", "dasar": "PP 22/2021; PermenLHK 5/2021.", "durasi": "± 50 hari kerja penilaian substansi (di luar penyusunan kajian ± 2–4 bulan). Target: Jul 2026.", "vendor": "Konsultan lingkungan/Pertek bersertifikat.", "catatan": "Diproses TERPISAH. Selaraskan titik penaatan & badan air penerima dengan Izin SDA (no.8). Follow-up respon KLH terkait arahan Pertek air limbah. Prasyarat & lampiran wajib AMDAL. Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "Feb 2026", "terbit": "Jul 2026", "aksi": "BERJALAN", "status0": "berjalan", "alur": ["Penyiapan DP3 & pengadaan konsultan; penyusunan kajian teknis pemenuhan baku mutu air limbah.", "Koordinasi & penetapan jenis dokumen Pertek air limbah dari KLH.", "Pengajuan & validasi kajian ke KLH via AMDALNET.", "Sidang/penilaian substansi (uji kelayakan teknis) & asistensi perbaikan.", "Penerbitan Pertek Air Limbah."], "dokumen": ["Kajian teknis pemenuhan baku mutu air limbah (sumber, IPAL, titik penaatan, badan air penerima)", "Neraca air & desain IPAL", "Titik pembuangan (outfall) & koordinat", "Data kualitas badan air penerima", "Dokumen FEED/DED IPAL"], "judul_en": "Technical Approval (Pertek) — Wastewater Standards — Owner"}, {"id": "2c", "grup": "A", "judul": "Rincian Teknis (Rintek) Pengelolaan Limbah B3 — Owner", "instansi": "Kementerian Lingkungan Hidup (KLH) — Dit. Pengelolaan Limbah B3.", "sistem": "AMDALNET; dimuat dalam Persetujuan Lingkungan.", "dasar": "PP 22/2021; PermenLHK 6/2021 (Pengelolaan Limbah B3).", "durasi": "Penyusunan & penilaian ± 2–3 bulan. Target: Jul 2026.", "vendor": "Konsultan lingkungan/LB3 bersertifikat.", "catatan": "Diproses TERPISAH (rincian teknis tersendiri untuk penyimpanan/pengelolaan LB3). Penyusunan kajian Rintek LB3 (jenis, neraca, TPS LB3). Menjadi bagian/lampiran Persetujuan Lingkungan. Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "Feb 2026", "terbit": "Jul 2026", "aksi": "BERJALAN", "status0": "berjalan", "alur": ["Penyiapan DP3 & penyusunan rincian teknis pengelolaan LB3.", "Identifikasi jenis, sumber & neraca Limbah B3.", "Desain TPS LB3 & tata kelola (penyimpanan, simbol, tanggap darurat).", "Pengajuan via AMDALNET / dimuat dalam dokumen lingkungan.", "Penetapan Rincian Teknis LB3."], "dokumen": ["Identifikasi jenis & sumber Limbah B3", "Neraca Limbah B3", "Desain & lokasi TPS LB3 + koordinat", "SOP pengelolaan & tanggap darurat LB3", "Rencana kerja sama pihak ketiga pengelola LB3 (bila ada)"], "judul_en": "Technical Details (Rintek) — Hazardous Waste (LB3) Management — Owner"}, {"id": "3", "grup": "A", "judul": "Persetujuan Lingkungan (AMDAL: KA, ANDAL, RKL-RPL) — Owner", "instansi": "KLH (Persetujuan Lingkungan via Tim Uji Kelayakan/TUK).", "sistem": "AMDALNET (terintegrasi OSS-RBA).", "dasar": "PP 22/2021; PermenLHK 4/2021 (daftar wajib AMDAL); PermenLHK 18/2021 (uji kelayakan).", "durasi": "Total ± 9–12 bulan (penyusunan + ± 90 HK proses penilaian). Target: Nov 2026.", "vendor": "LPJP/konsultan AMDAL bersertifikat KLH (tim penyusun bersertifikat kompetensi).", "catatan": "Perizinan KRITIS — prasyarat dasar OSS & banyak izin hilir. Pertek Emisi/Air Limbah & Rintek LB3 (no.2a/2b/2c) dilampirkan sebagai prasyarat; ANDALALIN (no.3b) berjalan paralel. In-progress pengumpulan data sampling & survei. [Update 30 Des 2026] Tetapkan Amdal baru atau adendum, tergantung pemegang izin (Patra Niaga atau menumpang izin RU IV). Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "Apr 2026", "terbit": "Nov 2026", "aksi": "BERJALAN", "status0": "berjalan", "alur": ["Penyiapan DP3 & pengadaan konsultan penyusun AMDAL (LPJP bersertifikat).", "Penapisan mandiri di AMDALNET → konfirmasi wajib AMDAL.", "Penyusunan & pemeriksaan Formulir Kerangka Acuan (KA) — maks. ± 10 HK.", "Pengumuman & konsultasi publik (pelibatan masyarakat terdampak).", "Penyusunan ANDAL & RKL-RPL berbasis sampling/survei; lampirkan Pertek & Rintek.", "Permohonan & validasi ke KLH; penilaian substansi oleh TUK — maks. ± 50 HK.", "Sidang & asistensi perbaikan pasca-sidang.", "Penerbitan Persetujuan Lingkungan (SKKL) + Persyaratan Dasar otomatis di OSS."], "dokumen": ["Hasil penapisan AMDALNET", "Formulir Kerangka Acuan (KA-ANDAL)", "Dokumen ANDAL + RKL-RPL lengkap", "Pertek Emisi, Pertek Air Limbah, Rintek LB3 (sebagai prasyarat)", "Bukti KKPR/PKKPRL (kesesuaian ruang)", "Data sampling & survei (kualitas udara/air/tanah, sosial)", "Bukti pengumuman & berita acara konsultasi publik", "Sertifikat kompetensi penyusun AMDAL (tim)"], "judul_en": "Environmental Approval (AMDAL: ToR, ANDAL, RKL-RPL) — Owner"}, {"id": "3b", "grup": "A", "judul": "Rekomendasi ANDALALIN (Analisis Dampak Lalu Lintas) — Kontraktor", "instansi": "Kementerian Perhubungan / Dinas Perhubungan (sesuai kewenangan jalan terdampak).", "sistem": "Permohonan ke instansi perhubungan; melengkapi dokumen lingkungan.", "dasar": "UU 22/2009 (LLAJ); PM 17/2021 (ANDALALIN).", "durasi": "± 2–4 bulan (paralel dengan AMDAL). Target: Nov 2026.", "vendor": "Konsultan transportasi/lalu lintas bersertifikat.", "catatan": "Diproses TERPISAH dari AMDAL namun berjalan PARALEL dan melengkapi dokumen lingkungan. Berdasarkan bangkitan/tarikan lalu lintas proyek. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "Apr 2026", "terbit": "Nov 2026", "aksi": "BERJALAN", "status0": "berjalan", "alur": ["Survei lalu lintas eksisting & kajian bangkitan/tarikan.", "Penyusunan dokumen ANDALALIN sesuai kelas dampak.", "Pengajuan ke instansi perhubungan.", "Penilaian & penetapan kewajiban penanganan dampak.", "Penerbitan Rekomendasi/Persetujuan ANDALALIN."], "dokumen": ["Data survei lalu lintas eksisting", "Analisis bangkitan/tarikan & kinerja simpang/ruas", "Rencana manajemen & rekayasa lalu lintas", "Rencana akses keluar-masuk kawasan", "Gambar tapak & sirkulasi internal"], "judul_en": "ANDALALIN Recommendation (Traffic Impact Analysis) — Kontraktor"}, {"id": "4", "grup": "B", "judul": "Izin/Persetujuan Pembangunan TUKS (Terminal Untuk Kepentingan Sendiri) — Owner (usulan)", "instansi": "Kementerian Perhubungan — Ditjen Perhubungan Laut (Hubla); rekomendasi Syahbandar pada KSOP Cilacap.", "sistem": "Aplikasi SEHATI (sehati.hubla.dephub.go.id) — beralih ke MaritimHub (kemenhub.go.id) sejak 1 Mei 2026. Diawali Berita Acara Peninjauan.", "dasar": "UU 17/2008 (Pelayaran); PP 31/2021 (Kepelabuhanan); PM 52/2021 (Tersus & TUKS); SE-DJPL 19/2022.", "durasi": "± 6–9 bulan termasuk survei & penyusunan DP3. Target: Agustus 2027.", "vendor": "Konsultan kepelabuhanan/maritim + surveyor hidro-oseanografi tersertifikasi; biro jasa perizinan Hubla.", "catatan": "Catatan PPTX: perlu kepastian membangun jetty baru atau menggunakan jetty eksisting + audiensi dengan BBWS. Keputusan ini menjadi GATING ITEM bagi izin no. 5, 6, 7, dan 16. [Update 30 Des 2026] Loading produk direncanakan memakai jetty eksisting dengan loading arm baru. Verifikasi legalitas TUKS eksisting; ajukan pengembangan/penyesuaian via MaritimHub, bukan pembangunan baru, bila TUKS masih berlaku. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Jun–Agu 2026", "terbit": "Sep 2027", "aksi": "SEKARANG", "alur": ["Penetapan keputusan strategis: bangun jetty baru atau gunakan/modifikasi jetty eksisting (penentu seluruh jalur izin maritim).", "Penyiapan DP3, pengadaan konsultan, survei hidro-oseanografi (standar IHO S-44 & SNI 7646:2010) + bathimetri.", "Audiensi/koordinasi dengan BBWS & KSOP setempat.", "Pemenuhan tahapan Berita Acara Peninjauan oleh tim teknis Ditjen Hubla.", "Pengajuan permohonan PB-UMKU Pembangunan TUKS via SEHATI/MaritimHub.", "Evaluasi aspek kegiatan usaha, transportasi, kepelabuhanan & keselamatan pelayaran.", "Penerbitan persetujuan penetapan lokasi & Izin Pembangunan TUKS."], "dokumen": ["Surat permohonan + NIB & akta perusahaan", "Persetujuan penetapan lokasi TUKS (bila baru)", "Rencana volume bongkar muat, frekuensi & ukuran kapal", "Gambar denah/tampak/potongan/ukuran konstruksi + koordinat geografis min. 4 titik (2 di perairan, 2 di darat)", "Rencana alur-pelayaran & Sarana Bantu Navigasi Pelayaran (SBNP)", "Laporan survei hidro-oseanografi (IHO S-44) & peta bathimetri bertanda tangan pelaksana survei", "Rekomendasi Syahbandar KSOP terdekat (alur pelayaran & SBNP)", "Hasil survei kondisi tanah & kajian keselamatan pelayaran", "Dokumen lingkungan (Persetujuan Lingkungan) & PKKPRL"], "status0": "belum", "judul_en": "TUKS Construction Permit (Private-Use Terminal) — Owner (usulan)"}, {"id": "6", "grup": "B", "judul": "SIKK / Persetujuan Kegiatan Kerja Keruk (PK3) — Kontraktor (usulan)", "instansi": "Kementerian Perhubungan — Ditjen Hubla (penerbitan); rekomendasi KSOP & Distrik Navigasi (Disnav) Cilacap.", "sistem": "OSS (KBLI 42914/43210) + SEHATI/MaritimHub. Untuk volume tertentu terbit sebagai Persetujuan Kegiatan Kerja Keruk.", "dasar": "UU 17/2008; PP 5/2010 (Kenavigasian); PM 125/2018 jo. PM 53/2021 (Pengerukan & Reklamasi).", "durasi": "± 2–4 bulan. Target: Jan 2027.", "vendor": "Kontraktor pengerukan ber-IUPR (Izin Usaha Pengerukan & Reklamasi); konsultan/biro jasa Hubla untuk SIKK.", "catatan": "Catatan PPTX: SIKK direncanakan untuk dredging area jetty konstruksi. Hanya diperlukan bila ada pekerjaan keruk (sangat tergantung keputusan jetty baru vs eksisting). [Update 30 Des 2026] Loading produk direncanakan memakai jetty eksisting dengan loading arm baru. Kemungkinan tidak diperlukan bila tidak ada pengerukan; konfirmasi dari hasil survei/FEED. Penanggung jawab: Kontraktor (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Sep 2027", "terbit": "Des 2027", "aksi": "SEKARANG", "alur": ["Penyusunan rencana pengerukan area jetty/alur (volume, kedalaman desain, lokasi buang).", "Survei: predredge sounding, penyelidikan tanah, pengamatan arus di lokasi buang.", "Permohonan rekomendasi teknis ke Ditjen Hubla + pertimbangan KSOP/Disnav setempat.", "Pengajuan SIKK/PK3 melalui sistem dan pembayaran PNBP.", "Penerbitan Persetujuan Kegiatan Kerja Keruk."], "dokumen": ["Surat permohonan + Surat Pernyataan Keabsahan Dokumen (materai)", "NIB, NPWP, akta perusahaan", "Formulir data teknis kegiatan keruk + kemiringan (slope) alur", "Peta laut lokasi keruk + titik koordinat geografis (persetujuan Penyelenggara Pelabuhan)", "Peta predredge sounding & profil/potongan melintang + volume keruk", "Hasil penyelidikan tanah (jenis & struktur)", "Hasil pengukuran & pengamatan arus di daerah buang", "Dokumen lingkungan (AMDAL/Pertek) terkait kegiatan keruk", "Bukti bayar PNBP"], "status0": "belum", "judul_en": "Dredging Work Approval (SIKK/PK3) — Kontraktor (usulan)"}, {"id": "5", "grup": "B", "judul": "Izin Pengoperasian TUKS / Izin Operasional Jetty — Owner (usulan)", "instansi": "Kementerian Perhubungan — Ditjen Hubla / KSOP Cilacap.", "sistem": "SEHATI/MaritimHub (PB-UMKU Pengoperasian), setelah Berita Acara Peninjauan pengoperasian.", "dasar": "UU 17/2008; PP 31/2021; PM 52/2021; SE-DJPL 19/2022.", "durasi": "± 3–6 bulan setelah konstruksi selesai. Target: Agustus 2029.", "vendor": "Konsultan kepelabuhanan; biro jasa perizinan Hubla.", "catatan": "Catatan PPTX: dibutuhkan apabila membangun jetty baru / modifikasi peningkatan kapasitas jetty eksisting. Mengikuti penyelesaian konstruksi (deadline operasi 2029). [Update 30 Des 2026] Loading produk direncanakan memakai jetty eksisting dengan loading arm baru. Pastikan izin operasi TUKS masih berlaku dan mencakup produk serta loading arm baru. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Des 2028", "terbit": "Agu 2029", "aksi": "TERJADWAL", "alur": ["Penyelesaian konstruksi jetty/TUKS sesuai izin pembangunan.", "Penyiapan DP3 & pengadaan konsultan (bila perlu kajian operasional).", "Pemenuhan tahapan Berita Acara Peninjauan pengoperasian oleh tim teknis Hubla.", "Pengajuan permohonan Pengoperasian TUKS via SEHATI/MaritimHub.", "Evaluasi kelayakan teknis fasilitas, keselamatan pelayaran & lingkungan.", "Penerbitan Izin Pengoperasian TUKS."], "dokumen": ["Izin Pembangunan TUKS (no. 4) yang telah terbit", "As-built drawing fasilitas TUKS/jetty", "Berita Acara hasil peninjauan/uji fungsi fasilitas", "SBNP terpasang & rekomendasi keselamatan pelayaran", "Dokumen lingkungan operasional (RKL-RPL)", "Data spesifikasi kapal & rencana operasi bongkar muat"], "status0": "belum", "judul_en": "TUKS Operation Permit / Jetty Operational Permit — Owner (usulan)"}, {"id": "16", "grup": "B", "judul": "Izin Usaha Bongkar Muat (BUBM) Barang — Owner", "instansi": "KSOP Cilacap / Ditjen Hubla (untuk usaha bongkar muat); terintegrasi OSS.", "sistem": "OSS-RBA + sistem Hubla.", "dasar": "UU 17/2008; PM 152/2016 jo. PM 31/2021 (Bongkar Muat Barang dari & ke Kapal).", "durasi": "± 1–2 bulan.", "vendor": "Biro jasa perizinan kepelabuhanan.", "catatan": "Catatan PPTX: belum ada highlight/target tanggal. Perlu konfirmasi apakah bongkar muat dilakukan sendiri (butuh izin) atau diserahkan ke PBM pihak ketiga. Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "Sebelum operasi", "terbit": "Agu 2029", "aksi": "TERJADWAL", "alur": ["Penetapan skema bongkar muat (mandiri sebagai pemilik TUKS atau melalui PBM berizin).", "Penyiapan persyaratan badan usaha & peralatan bongkar muat.", "Pengajuan izin usaha bongkar muat via OSS/KSOP.", "Verifikasi & penerbitan izin."], "dokumen": ["NIB & akta perusahaan", "Bukti kepemilikan/penguasaan peralatan bongkar muat", "Penetapan/izin TUKS terkait", "Tenaga ahli/operator bersertifikat", "Dokumen domisili & legalitas usaha"], "status0": "belum", "judul_en": "Loading/Unloading Business Permit (BUBM) — Owner"}, {"id": "12", "grup": "C", "judul": "PBG — Persetujuan Bangunan Gedung — Owner", "instansi": "Pemerintah Daerah Cilacap — DPMPTSP / Dinas PUPR, melalui Tim Profesi Ahli (TPA).", "sistem": "SIMBG (simbg.pu.go.id).", "dasar": "UU 28/2002 (Bangunan Gedung) jo. UU 6/2023; PP 16/2021; PermenPUPR 27/2018. PP 28/2025 (persyaratan dasar).", "durasi": "± 28 hari kerja setelah dokumen & rekomendasi TPA lengkap. Target: Sept 2027.", "vendor": "Konsultan perencana bangunan/arsitektur bersertifikat; konsultan MK.", "catatan": "Catatan PPTX: perlu kepastian pembangunan Lab dan Warehouse. PBG prasyarat untuk SLF (no. 13). Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "Jan 2027", "terbit": "Sep 2027", "aksi": "TERJADWAL", "alur": ["Penetapan lingkup bangunan (process building, lab, warehouse, control room, dll).", "Penyiapan DP3 & pengadaan konsultan perencana/arsitek.", "Penyusunan dokumen rencana teknis (arsitektur, struktur, MEP) sesuai standar.", "Pengajuan PBG via SIMBG + pemeriksaan dokumen oleh TPA/TPT.", "Pemenuhan rekomendasi TPA & perhitungan retribusi.", "Penerbitan PBG."], "dokumen": ["Data pemohon (NIB, akta) & bukti kepemilikan/penguasaan tanah", "KKPR/KRK (Keterangan Rencana Kota)", "Dokumen rencana teknis: gambar arsitektur, struktur, mekanikal-elektrikal-plumbing", "Perhitungan struktur & spesifikasi teknis", "Dokumen lingkungan (Persetujuan Lingkungan)", "Rekomendasi/kajian KKOP bila ada bangunan/flare tinggi (lihat no. 17)"], "status0": "belum", "judul_en": "PBG — Building Approval — Owner"}, {"id": "17", "grup": "C", "judul": "Izin Ketinggian Bangunan/Flare dalam KKOP (Kawasan Keselamatan Operasi Penerbangan) — Owner (usulan)", "instansi": "Kementerian Perhubungan — Kantor Otoritas Bandara Wilayah (di bawah Ditjen Perhubungan Udara/Hubud).", "sistem": "Permohonan ke Kantor Otoritas Bandara + kajian teknis aeronautika.", "dasar": "UU 1/2009 (Penerbangan); KM 49/2000 / peraturan KKOP bandara terkait; standar ICAO Annex 14.", "durasi": "± 1–3 bulan (kajian aeronautika). Target: indikatif 2028.", "vendor": "Konsultan KKOP/aeronautika; biro jasa perizinan Hubud.", "catatan": "Catatan PPTX (slide 6): 'Penerbitan Izin Ketinggian Flare'. Wajib bila flare/struktur tinggi berada dalam KKOP — verifikasi dengan peta KKOP bandara terdekat Cilacap. Output menjadi pendukung PBG. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Jan 2027", "terbit": "Jun 2027", "aksi": "TERJADWAL", "alur": ["Identifikasi posisi flare/struktur tinggi terhadap KKOP bandara terdekat (radius s/d 15 km).", "Survei lokasi & data ketinggian rencana (flare stack, cerobong, struktur tinggi).", "Penyusunan kajian KKOP (analisis terhadap permukaan batas penghalang).", "Pengajuan permohonan izin/rekomendasi ketinggian ke Kantor Otoritas Bandara.", "Evaluasi aeronautika & penerbitan persetujuan ketinggian (atau syarat obstacle light/marking)."], "dokumen": ["Surat permohonan + NIB & NPWP", "Peta lokasi & koordinat geografis (WGS-84) struktur tinggi", "Data rencana ketinggian flare/bangunan (elevasi MSL)", "Gambar rencana struktur", "Persetujuan dari Komandan Pangkalan (bila bandara enclave militer)", "Kajian KKOP / aeronautical study"], "status0": "belum", "judul_en": "Building/Flare Height Permit within KKOP (Aviation Safety Zone) — Owner (usulan)"}, {"id": "13", "grup": "C", "judul": "SLF — Sertifikat Laik Fungsi (Bangunan) — Owner", "instansi": "Pemerintah Daerah Cilacap — DPMPTSP / Dinas PUPR.", "sistem": "SIMBG (simbg.pu.go.id), setelah konstruksi & pemeriksaan kelaikan.", "dasar": "UU 28/2002 jo. UU 6/2023; PP 16/2021. PP 28/2025 (persyaratan dasar).", "durasi": "± 1–2 bulan setelah konstruksi & pemeriksaan. Target: Mei 2029.", "vendor": "Pengkaji teknis bangunan bersertifikat; konsultan MK.", "catatan": "Catatan PPTX: izin operasional gedung. Prasyarat operasional fasilitas (lab/warehouse/bangunan). Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "Okt 2028", "terbit": "Mar 2029", "aksi": "TERJADWAL", "alur": ["Penyelesaian konstruksi bangunan sesuai PBG.", "Penyiapan DP3/pengkaji teknis (bila diperlukan pemeriksaan oleh Pengkaji Teknis bangunan).", "Pemeriksaan kelaikan fungsi bangunan (struktur, keselamatan, kesehatan, kenyamanan, kemudahan).", "Pengajuan SLF via SIMBG + lampiran as-built & hasil uji.", "Penerbitan SLF."], "dokumen": ["PBG yang telah terbit (no. 12)", "As-built drawing & laporan pengawasan konstruksi (MK)", "Hasil uji/komisioning sistem bangunan (proteksi kebakaran, kelistrikan, dll)", "Surat pernyataan kelaikan dari pengkaji teknis / penyedia jasa", "Dokumentasi bangunan terbangun"], "status0": "belum", "judul_en": "SLF — Certificate of Building Worthiness — Owner"}, {"id": "14", "grup": "D", "judul": "Izin Usaha Sementara Pengolahan Migas — Owner (usulan)", "instansi": "Kementerian ESDM — Ditjen Migas (Direktorat Pembinaan Usaha Hilir Migas).", "sistem": "OSS-RBA + perizinan.esdm.go.id (perizinan terintegrasi ESDM).", "dasar": "UU 22/2001 jo. UU 6/2023; Permen ESDM 5/2021 (perizinan berusaha ESDM); Permen ESDM 29/2017 (perizinan migas).", "durasi": "SLA ± 15 hari kerja setelah dokumen lengkap. Target: Agustus 2027.", "vendor": "Konsultan/biro jasa perizinan migas; kantor hukum spesialis migas.", "catatan": "Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Izin sementara menjadi dasar membangun fasilitas; berlaku terbatas (umumnya 2 tahun) sebelum izin tetap. [Update 30 Des 2026] Cek standar usaha terbaru di Permen ESDM 7/2026 (berlaku 12 Juni 2026). Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Des 2026", "terbit": "Sep 2027", "aksi": "SEGERA", "alur": ["Pemenuhan NIB dengan KBLI pengolahan (mis. 19211/19214/35201) & akun OSS.", "FGD/koordinasi dengan Ditjen Migas & EBTKE (terkait skema biorefinery).", "Input persyaratan administrasi & izin dasar di OSS.", "Pemenuhan persyaratan teknis di perizinan.esdm.go.id.", "Evaluasi Ditjen Migas → penerbitan Izin Usaha Sementara (untuk membangun sarana & fasilitas)."], "dokumen": ["NIB (KBLI pengolahan migas) & akun OSS", "Akta pendirian & perubahan (disahkan Kemenkumham)", "Studi kelayakan / rencana pembangunan kilang (kapasitas 6.000 BPD)", "Rencana sarana & fasilitas pengolahan + lay-out", "Kesanggupan memenuhi aspek K3, kesehatan kerja & pengelolaan LH", "Kesediaan diinspeksi lapangan; pernyataan bebas konflik hukum", "Persetujuan Lingkungan (atau bukti proses)"], "status0": "belum", "judul_en": "Temporary Oil & Gas Processing Business Permit — Owner (usulan)"}, {"id": "15", "grup": "D", "judul": "Izin Usaha (Tetap) Pengolahan Migas — Owner (usulan)", "instansi": "Kementerian ESDM — Ditjen Migas (Direktorat Pembinaan Usaha Hilir Migas).", "sistem": "OSS-RBA + perizinan.esdm.go.id.", "dasar": "UU 22/2001 jo. UU 6/2023; Permen ESDM 5/2021; Permen ESDM 29/2017.", "durasi": "Mengikuti penyelesaian konstruksi, uji coba & inspeksi. Target: Mei 2029.", "vendor": "Konsultan/biro jasa perizinan migas; kantor hukum spesialis migas.", "catatan": "Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Merupakan izin operasi final untuk kilang. [Update 30 Des 2026] Cek standar usaha terbaru di Permen ESDM 7/2026 (berlaku 12 Juni 2026). Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Mar 2028", "terbit": "Mei 2029", "aksi": "TERJADWAL", "alur": ["Penyelesaian pembangunan sarana & fasilitas sesuai Izin Usaha Sementara.", "Uji coba/komisioning fasilitas & pemenuhan kewajiban izin sementara.", "Inspeksi lapangan oleh Ditjen Migas.", "Pengajuan Izin Usaha Pengolahan (tetap) via perizinan.esdm.go.id.", "Penerbitan Izin Usaha Pengolahan Migas (berlaku s/d 30 tahun, dapat diperpanjang)."], "dokumen": ["Izin Usaha Sementara yang masih berlaku (no. 14)", "Bukti penyelesaian pembangunan sarana & fasilitas", "Hasil uji coba/komisioning & kalibrasi fasilitas", "SLO/Persetujuan Layak Operasi instalasi (no. 11)", "Persetujuan Lingkungan & SLF terkait", "Laporan pemenuhan kewajiban izin sementara"], "status0": "belum", "judul_en": "Oil & Gas Processing Business Permit (Permanent) — Owner (usulan)"}, {"id": "10", "grup": "D", "judul": "Izin Usaha Niaga/Pengolahan Bahan Bakar Nabati (BBN) — Owner (usulan)", "instansi": "Kementerian ESDM — Ditjen EBTKE (Energi Baru, Terbarukan & Konservasi Energi).", "sistem": "OSS-RBA + perizinan.esdm.go.id (sektor EBTKE).", "dasar": "UU 30/2007 (Energi); UU 6/2023; PP 28/2025; peraturan ESDM/EBTKE tentang BBN. Permen ESDM 4/2025 (BBN); Permen ESDM 7/2026.", "durasi": "± 15–30 hari kerja setelah dokumen lengkap. Target: Mei 2029.", "vendor": "Konsultan/biro jasa perizinan energi (EBTKE).", "catatan": "Catatan PPTX: direncanakan FGD bersama MIGAS dan EBTKE. Klasifikasi produk (BBN vs hasil olahan migas) menentukan apakah izin EBTKE dan/atau Migas yang berlaku — selesaikan lebih dulu di FGD. [Update 30 Des 2026] Cek standar usaha terbaru di Permen ESDM 7/2026 (berlaku 12 Juni 2026). Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "Agu–Okt 2028", "terbit": "Mei 2029", "aksi": "TERJADWAL", "alur": ["FGD/koordinasi dengan Ditjen EBTKE & Migas (penentuan klasifikasi produk biorefinery sebagai BBN).", "Pemenuhan NIB dengan KBLI terkait BBN & akun OSS.", "Input persyaratan administrasi & teknis (kapasitas, bahan baku nabati, spesifikasi produk).", "Evaluasi Ditjen EBTKE.", "Penerbitan Izin Usaha BBN."], "dokumen": ["NIB & akun OSS (KBLI BBN)", "Akta perusahaan & legalitas", "Data kapasitas produksi & jenis BBN (mis. HVO/green diesel)", "Sumber & rencana pasokan bahan baku nabati", "Spesifikasi/standar mutu produk (hasil uji lab)", "Persetujuan Lingkungan terkait"], "status0": "belum", "judul_en": "Biofuel (BBN) Business Permit — Owner (usulan)"}, {"id": "11", "grup": "D", "judul": "SLO — Sertifikat Laik Operasi / Persetujuan Layak Operasi — Kontraktor", "instansi": "Ditjen Migas — Persetujuan Layak Operasi (PLO) instalasi migas; dan/atau Ditjen Ketenagalistrikan via Lembaga Inspeksi Teknik (LIT) terakreditasi untuk instalasi tenaga listrik.", "sistem": "Inspeksi oleh LIT/instansi → penerbitan sertifikat.", "dasar": "UU 30/2007 & UU 30/2009 (Ketenagalistrikan); UU 22/2001 (Migas); PermenLHK 5/2021 (SLO emisi bila relevan); peraturan K3 migas.", "durasi": "± 1–3 bulan (inspeksi setelah konstruksi). Target: Juli 2029.", "vendor": "Lembaga Inspeksi Teknik (LIT) terakreditasi KAN/Ditjen Migas/Gatrik.", "catatan": "Catatan PPTX: instansi LIT. SLO/PLO menjadi prasyarat Izin Usaha Pengolahan Migas tetap (no. 15) dan operasi. [Update 30 Des 2026] Instalasi migas baru/diubah wajib Penelaahan Desain (Permen ESDM 32/2021); masukkan ke jadwal FEED/DED EPC. PLO paling lama 4 tahun, atau sesuai analisis risiko. Konfirmasi rezim migas dan/atau BBN. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "Okt 2028", "terbit": "Mar 2029", "aksi": "TERJADWAL", "alur": ["Penyelesaian konstruksi & komisioning instalasi (proses, listrik, emisi).", "Penunjukan Lembaga Inspeksi Teknik (LIT) terakreditasi.", "Inspeksi & pengujian kelaikan instalasi.", "Penerbitan rekomendasi kelaikan oleh LIT.", "Penerbitan SLO / Persetujuan Layak Operasi oleh instansi berwenang (Ditjen Migas/Gatrik)."], "dokumen": ["As-built & data desain instalasi (proses, kelistrikan, instrumentasi)", "Hasil komisioning & pengujian", "Sertifikat peralatan & material (mill cert, kalibrasi)", "Dokumen K3 & prosedur operasi", "Permohonan inspeksi ke LIT terakreditasi"], "status0": "belum", "judul_en": "Operational Worthiness Certificate (SLO/PLO) — Kontraktor"}, {"id": "18", "grup": "A", "judul": "Izin Penebangan Pohon — Owner (usulan)", "judul_en": "Izin Penebangan Pohon — Owner (usulan)", "instansi": "DLH / DPMPTSP Kab. Cilacap", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 7. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Perda Cilacap 2/2014 Ps. 63(1)j. Jadikan prasyarat site clearing. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Inventarisasi pohon", "Peta titik pohon", "Rencana pohon pengganti"], "status0": "belum", "cond": 0}, {"id": "19", "grup": "C", "judul": "Site Plan dan KRK — Owner", "judul_en": "Site Plan dan KRK — Owner", "instansi": "Pemkab Cilacap (dinas tata ruang)", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 5 & 8.12. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Biasanya prasyarat PBG; cek ketentuan setempat. Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["KKPR", "Site plan", "Data lahan"], "status0": "belum", "cond": 0}, {"id": "20", "grup": "A", "judul": "Sertifikat Hak atas Tanah — Owner", "judul_en": "Sertifikat Hak atas Tanah — Owner", "instansi": "ATR/BPN", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 3. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek status lahan bila atas nama Persero dan pemohon Patra Niaga. Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Sertifikat tanah", "Perjanjian pemanfaatan lahan"], "status0": "belum", "cond": 0}, {"id": "21", "grup": "A", "judul": "Akta dan Pengesahan Badan Usaha — Owner (usulan)", "judul_en": "Akta dan Pengesahan Badan Usaha — Owner (usulan)", "instansi": "Kementerian Hukum", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 1. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Dokumen dasar semua permohonan. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Akta pendirian dan perubahan", "Pengesahan"], "status0": "belum", "cond": 0}, {"id": "22", "grup": "C", "judul": "SKTP dan SLO Genset — Kontraktor (usulan)", "judul_en": "SKTP dan SLO Genset — Kontraktor (usulan)", "instansi": "ESDM / Lembaga Inspeksi Teknik", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 20.3–20.4. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Termasuk genset sementara konstruksi. Penanggung jawab: Kontraktor (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Data teknis genset", "Hasil uji laik operasi"], "status0": "belum", "cond": 0}, {"id": "23", "grup": "C", "judul": "Impor Besi/Baja dan Pembebasan Bea Masuk — Owner", "judul_en": "Impor Besi/Baja dan Pembebasan Bea Masuk — Owner", "instansi": "Kemendag / BKPM / Bea Cukai", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 24–25. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek untuk material dan peralatan EPC. Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Master list barang", "Spesifikasi dan kode HS"], "status0": "belum", "cond": 0}, {"id": "24", "grup": "B", "judul": "Izin Pipa/Instalasi Bawah Air (bila berlaku) — Owner (usulan)", "judul_en": "Izin Pipa/Instalasi Bawah Air (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 11. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila ada pipa bawah laut, sea water intake, atau outfall baru. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Gambar rute", "Rekomendasi Distrik Navigasi dan KSOP"], "status0": "belum", "cond": 1}, {"id": "25", "grup": "B", "judul": "Persetujuan Dumping (bila berlaku) — Owner (usulan)", "judul_en": "Persetujuan Dumping (bila berlaku) — Owner (usulan)", "instansi": "Kementerian Lingkungan Hidup", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 6.6. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila hasil keruk/galian dibuang ke laut. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Kajian lokasi dumping", "Volume material"], "status0": "belum", "cond": 1}, {"id": "26", "grup": "B", "judul": "SBNP (Sarana Bantu Navigasi Pelayaran) (bila berlaku) — Owner (usulan)", "judul_en": "SBNP (Sarana Bantu Navigasi Pelayaran) (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 17. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila ada struktur atau pipa baru di perairan. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Rekomendasi teknis", "Koordinat SBNP"], "status0": "belum", "cond": 1}, {"id": "27", "grup": "B", "judul": "Daerah Terbatas dan Terlarang (bila berlaku) — Owner (usulan)", "judul_en": "Daerah Terbatas dan Terlarang (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 16. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila ada area flare atau fasilitas perairan baru. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Peta area", "Koordinat"], "status0": "belum", "cond": 1}, {"id": "28", "grup": "C", "judul": "Utilitas di Ruang Jalan / Pipe Crossing (bila berlaku) — Owner", "judul_en": "Utilitas di Ruang Jalan / Pipe Crossing (bila berlaku) — Owner", "instansi": "Pengelola jalan (PU / Pemda)", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 15 & 23. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila pipa melintasi jalan umum. Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Gambar crossing", "Metode kerja"], "status0": "belum", "cond": 1}, {"id": "29", "grup": "A", "judul": "Penggunaan Kawasan Hutan/Konservasi (bila berlaku) — Owner (usulan)", "judul_en": "Penggunaan Kawasan Hutan/Konservasi (bila berlaku) — Owner (usulan)", "instansi": "Kementerian Kehutanan", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 15.4. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila jalur pipa melewati kawasan hutan. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Peta jalur", "Dokumen lingkungan"], "status0": "belum", "cond": 1}, {"id": "30", "grup": "B", "judul": "Izin Membangun Flare (Hubla) (bila berlaku) — Owner (usulan)", "judul_en": "Izin Membangun Flare (Hubla) (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 9.1. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila flare baru dekat alur pelayaran. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Koordinat dan tinggi flare"], "status0": "belum", "cond": 1}, {"id": "31", "grup": "B", "judul": "Perjanjian Penggunaan Perairan (bila berlaku) — Owner (usulan)", "judul_en": "Perjanjian Penggunaan Perairan (bila berlaku) — Owner (usulan)", "instansi": "KSOP Cilacap", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: daftar RDMP RU V no. 27. Dasar hukum GRC perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Bila fasilitas/area perairan TUKS berubah. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Legalitas TUKS", "Peta perairan"], "status0": "belum", "cond": 1}, {"id": "32", "grup": "C", "judul": "K3 Peralatan dan Operator — Kontraktor", "judul_en": "K3 Peralatan dan Operator — Kontraktor", "instansi": "Disnaker / Kemnaker / PJK3", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.27–1.40; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Pesawat angkat angkut", "SIO operator", "Crane", "Tangki timbun", "Boiler dan safety valve", "Genset", "Penyalur petir", "Proteksi kebakaran", "Bahan kimia berbahaya", "Lift"], "status0": "belum", "cond": 0}, {"id": "33", "grup": "D", "judul": "Metrologi Custody Transfer — Kontraktor", "judul_en": "Metrologi Custody Transfer — Kontraktor", "instansi": "Direktorat Metrologi", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.41; C/S 32; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Meter custody transfer", "Jembatan timbang", "Tangki ukur"], "status0": "belum", "cond": 0}, {"id": "34", "grup": "C", "judul": "Izin Radio dan Type Approval — Kontraktor", "judul_en": "Izin Radio dan Type Approval — Kontraktor", "instansi": "Komdigi", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.51–1.52; C/S 20–24; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["ISR VHF marine", "ISR UHF trunking", "Type approval VHF/UHF"], "status0": "belum", "cond": 0}, {"id": "35", "grup": "C", "judul": "Tenaga Kerja Asing (RPTKA, ITAS) — Kontraktor", "judul_en": "Tenaga Kerja Asing (RPTKA, ITAS) — Kontraktor", "instansi": "Kemnaker / Imigrasi", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.23–1.24; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["RPTKA", "Izin tinggal (ITAS)"], "status0": "belum", "cond": 0}, {"id": "36", "grup": "C", "judul": "PBG dan SLF Fasilitas Sementara — Kontraktor", "judul_en": "PBG dan SLF Fasilitas Sementara — Kontraktor", "instansi": "Pemkab Cilacap", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.25–1.26; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["PBG sementara", "SLF sementara"], "status0": "belum", "cond": 0}, {"id": "37", "grup": "C", "judul": "Listrik Sementara/Permanen dan SLO Sementara — Kontraktor", "judul_en": "Listrik Sementara/Permanen dan SLO Sementara — Kontraktor", "instansi": "PLN / ESDM / LIT", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.50; C/S 4 & 9; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Pasokan listrik sementara", "Pasokan listrik permanen", "SLO sementara"], "status0": "belum", "cond": 0}, {"id": "38", "grup": "C", "judul": "Limbah dan Emisi Masa Konstruksi — Kontraktor", "judul_en": "Limbah dan Emisi Masa Konstruksi — Kontraktor", "instansi": "KLH / DLH", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.42–1.47; C/S 15–17 & 27; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["TPS limbah B3 sementara", "Pengangkutan limbah B3", "Pembuangan air limbah", "Limbah domestik/industri", "Emisi", "SLO lingkungan sementara", "Insinerator (bila ada)"], "status0": "belum", "cond": 0}, {"id": "39", "grup": "C", "judul": "Alat Berat: Lapor Tiba dan Penggunaan Jalan Umum — Kontraktor", "judul_en": "Alat Berat: Lapor Tiba dan Penggunaan Jalan Umum — Kontraktor", "instansi": "Pengelola jalan / Kepolisian / instansi terkait", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.29 & 1.49; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Lapor tiba alat", "Izin angkutan alat berat/oversize"], "status0": "belum", "cond": 0}, {"id": "40", "grup": "C", "judul": "Fasilitas Impor Tambahan — Owner", "judul_en": "Fasilitas Impor Tambahan — Owner", "instansi": "Kemendag / Bea Cukai / DJP", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.14–1.18 & 1.48; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Owner; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["API-P", "SKB PPh dan PPN", "PLB/Kawasan Berikat", "Jalur hijau", "Pembebasan pra-pengiriman", "Izin impor khusus"], "status0": "belum", "cond": 0}, {"id": "41", "grup": "C", "judul": "Izin Usaha Jasa Konstruksi / SBU Kontraktor — Kontraktor", "judul_en": "Izin Usaha Jasa Konstruksi / SBU Kontraktor — Kontraktor", "instansi": "Kementerian PU / OSS", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.22; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["SBU dan izin usaha kontraktor EPC dan subkontraktor"], "status0": "belum", "cond": 0}, {"id": "42", "grup": "C", "judul": "Fasilitas Kesehatan di Site — Kontraktor", "judul_en": "Fasilitas Kesehatan di Site — Kontraktor", "instansi": "Dinas Kesehatan / Disnaker", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.28; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor; sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Klinik/fasilitas kesehatan proyek"], "status0": "belum", "cond": 0}, {"id": "43", "grup": "C", "judul": "Izin Pemanfaatan Tenaga Nuklir (Radar Level) — Owner", "judul_en": "Izin Pemanfaatan Tenaga Nuklir (Radar Level) — Owner", "instansi": "BAPETEN", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (PERM 1.20; C/S 54; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Owner (dukungan Kontraktor); sumber Permit_Items.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Izin sumber radioaktif", "Petugas proteksi radiasi"], "status0": "belum", "cond": 0}, {"id": "44", "grup": "A", "judul": "Survei Geoteknik/Geofisika dan Marine Charting (bila berlaku) — Kontraktor (usulan)", "judul_en": "Survei Geoteknik/Geofisika dan Marine Charting (bila berlaku) — Kontraktor (usulan)", "instansi": "Instansi perhubungan laut dan terkait", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (C/S 37–38; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Izin survei", "Pemutakhiran peta laut"], "status0": "belum", "cond": 1}, {"id": "45", "grup": "C", "judul": "Marine Clearance Kapal Asing (bila berlaku) — Kontraktor (usulan)", "judul_en": "Marine Clearance Kapal Asing (bila berlaku) — Kontraktor (usulan)", "instansi": "KSOP / Bea Cukai / Imigrasi / Karantina", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (C/S 43–45; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Kontraktor (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Clearance in/out", "Surat persetujuan berlayar", "Bendera kapal asing"], "status0": "belum", "cond": 1}, {"id": "46", "grup": "D", "judul": "ISPS Code: Perluasan SoCPF (bila berlaku) — Owner (usulan)", "judul_en": "ISPS Code: Perluasan SoCPF (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (C/S 48–49; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Short term SoC", "SoCPF"], "status0": "belum", "cond": 1}, {"id": "47", "grup": "B", "judul": "Operasional Perairan: Pandu, Rute, 24 Jam, SEZ, Buoy (bila berlaku) — Owner (usulan)", "judul_en": "Operasional Perairan: Pandu, Rute, 24 Jam, SEZ, Buoy (bila berlaku) — Owner (usulan)", "instansi": "Ditjen Perhubungan Laut / KSOP", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (C/S 36, 40–42, 46, 51; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Terminal terbuka ekspor", "Batas pandu dan tunda", "Operasi 24 jam", "Zona keselamatan", "Buoy tambahan"], "status0": "belum", "cond": 1}, {"id": "48", "grup": "C", "judul": "Green Building (bila berlaku) — Owner (usulan)", "judul_en": "Green Building (bila berlaku) — Owner (usulan)", "instansi": "Pemkab / Kementerian PU", "sistem": "Perlu dikonfirmasi ke instansi.", "dasar": "Referensi: Permit_Items (C/S 53; C/S = sheet B36). Dasar hukum perlu diverifikasi.", "durasi": "Belum ditetapkan", "vendor": "-", "catatan": "Cek lingkup dan pembagian Owner/Kontraktor. Penanggung jawab: Owner (usulan); belum ada di Permit_Items, perlu disepakati.", "mulai": "", "terbit": "", "aksi": "TERJADWAL", "alur": ["Konfirmasi keberlakuan dan persyaratan", "Siapkan dokumen", "Ajukan permohonan", "Verifikasi instansi", "Izin terbit"], "dokumen": ["Penilaian bangunan gedung hijau"], "status0": "belum", "cond": 1}];
 // ====================== CONSTANTS ======================
 const PEN = [
   "Dokumen pendukung lengkap & terverifikasi",
@@ -652,7 +787,7 @@ const I18N = {
   e_act3_t:"Tuntaskan AMDAL & FGD ESDM", e_act3_d:"Persetujuan Lingkungan (target Nov 2026) adalah prasyarat dasar OSS. FGD Migas+EBTKE menentukan kombinasi izin BBN/Migas.",
   srcsum_a:"Rencana sumber izin:", srcsum_baru:"izin baru", srcsum_eks:"pakai eksisting RU IV", srcsum_add:"eksisting + adendum", srcsum_tail:"Pastikan verifikasi cakupan & masa berlaku untuk yang memakai eksisting.",
   tab_track:"Tracking & Checklist", tab_detail:"Report Detail — Team R&P", tab_exec:"Report Eksekutif — Direksi", tab_schedule:"Jadwal & Follow-up", tab_flow:"Flowchart", tab_steps:"Alur Langkah",
-  tb_share:"Berbagi", tb_pull:"↓ Tarik", tb_push:"↑ Simpan", tb_print:"Cetak/PDF", tb_export:"Ekspor", tb_import:"Impor", tb_reset:"Reset", tb_home:"Home", tb_home_title:"Kembali ke tampilan awal aplikasi", tb_portal:"PROJIC", tb_portal_title:"Buka PROJIC — Project Integrated Information and Application", tb_reporter:"Nama Anda (editor)",
+  tb_share:"Berbagi", tb_pull:"↓ Tarik", tb_push:"↑ Simpan", tb_print:"Cetak/PDF", tb_export:"Ekspor", tb_import:"Impor", tb_reset:"Reset", tb_reporter:"Nama Anda (editor)",
   jt_laut:"🌊 Jetty di Laut", jt_sungai:"🏞️ Jetty di Sungai", pr_both:"Produk: belum diputuskan", pr_bbn:"BBN", pr_bbm:"BBM/Migas",
   f_search:"Cari izin...", f_allgrp:"Semua Grup", f_grpA:"A · Dasar & Lingkungan", f_grpB:"B · Kepelabuhanan/Jetty", f_grpC:"C · Bangunan", f_grpD:"D · Migas & Energi",
   f_allstatus:"Semua Status", f_belum:"Belum Mulai", f_berjalan:"Berjalan", f_selesai:"Selesai",
@@ -749,7 +884,7 @@ const I18N = {
   e_act3_t:"Complete AMDAL & ESDM FGD", e_act3_d:"Environmental Approval (target Nov 2026) is the OSS basic requirement. FGD (Oil&Gas + EBTKE) determines the BBN/Oil&Gas permit mix.",
   srcsum_a:"Planned permit source:", srcsum_baru:"new permits", srcsum_eks:"use RU IV existing", srcsum_add:"existing + amendment", srcsum_tail:"Verify coverage & validity for those using existing permits.",
   tab_track:"Tracking & Checklist", tab_detail:"Detailed Report — R&P", tab_exec:"Executive Report — Directors", tab_schedule:"Schedule & Follow-up", tab_flow:"Flowchart", tab_steps:"Step-by-Step",
-  tb_share:"Share", tb_pull:"↓ Pull", tb_push:"↑ Save", tb_print:"Print/PDF", tb_export:"Export", tb_import:"Import", tb_reset:"Reset", tb_home:"Home", tb_home_title:"Return to the app start view", tb_portal:"PROJIC", tb_portal_title:"Open PROJIC — Project Integrated Information and Application", tb_reporter:"Your name (editor)",
+  tb_share:"Share", tb_pull:"↓ Pull", tb_push:"↑ Save", tb_print:"Print/PDF", tb_export:"Export", tb_import:"Import", tb_reset:"Reset", tb_reporter:"Your name (editor)",
   jt_laut:"🌊 Jetty at Sea", jt_sungai:"🏞️ Jetty on River", pr_both:"Product: undecided", pr_bbn:"BBN", pr_bbm:"BBM/Oil&Gas",
   f_search:"Search permits...", f_allgrp:"All Groups", f_grpA:"A · Basis & Environment", f_grpB:"B · Port/Jetty", f_grpC:"C · Building", f_grpD:"D · Oil, Gas & Energy",
   f_allstatus:"All Statuses", f_belum:"Not Started", f_berjalan:"In Progress", f_selesai:"Done",
@@ -856,7 +991,9 @@ const SCEN = {
   },
 };
 function base(id){ return PERMITS.find(p=>p.id===id); }
-function EP(id){ const b=base(id); const ov=(SCEN[(S&&S.meta&&S.meta.jettyMode)||"laut"]||{})[id]; const out=ov? Object.assign({},b,ov): b;
+function EP(id){ const r=EP0(id), t=S&&S.permits&&S.permits[id]&&S.permits[id].target; if(!t) return r; const M=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"]; return Object.assign({},r,{terbit:M[+t.slice(5,7)-1]+" "+t.slice(0,4)}); }
+function setDate(id,k,v){ S.permits[id][k]=v; stampPermit(id); save(); refreshAll(); }
+function EP0(id){ const b=base(id); const ov=(SCEN[(S&&S.meta&&S.meta.jettyMode)||"laut"]||{})[id]; const out=ov? Object.assign({},b,ov): b;
   if(lang()==="en"){ const en=out.judul_en||b.judul_en; if(en) return Object.assign({},out,{judul:en}); }
   return out; }
 function depNote(id){ const ov=(SCEN[(S&&S.meta&&S.meta.jettyMode)||"laut"]||{})[id]; return (ov&&ov.depnote)||DEPNOTE[id]||""; }
@@ -897,12 +1034,13 @@ function stampPermit(id){ P(id).updated=new Date().toISOString(); }
 
 // ====================== STATE ======================
 let S = load();
+let auditBaseline = null;
 function load(){
-  try{ const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
+  try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw), d=seed(); Object.keys(d.permits).forEach(k=>{ if(!o.permits[k]) o.permits[k]=d.permits[k]; }); return o; } }catch(e){}
   return seed();
 }
 function seed(){
-  const st={meta:{reporter:"",updated:new Date().toISOString(),jettyMode:"laut",product:"both",lang:"id"},history:[],permits:{}};
+  const st={meta:{reporter:"",updated:new Date().toISOString(),jettyMode:"laut",product:"both",lang:"id"},history:[],permits:{},log:[]};
   PERMITS.forEach(p=>{
     const total=p.alur.length, dn=p.dokumen.length;
     let status=p.status0||"belum";
@@ -918,7 +1056,197 @@ function seed(){
   return st;
 }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ /* penyimpanan diblokir (mode privat/izin) — lanjut di memori saja */ } }
-function save(){ S.meta.updated=new Date().toISOString(); recordSnapshot(); lsSet(KEY,JSON.stringify(S)); }
+function save(){
+  const before = auditBaseline;
+  S.meta.updated=new Date().toISOString();
+  recordSnapshot();
+  if (before) {
+    const changes = auditDiff(before);
+    if (changes.length) auditAppend(changes);
+  }
+  lsSet(KEY,JSON.stringify(S));
+  auditBaseline = auditSnapshot();
+}
+
+// ====================== AUDIT LOG ======================
+function auditActor(){
+  const u = window.grcCurrentUser;
+  if (u && (u.name || u.username)) {
+    return { user: u.name || u.username, username: u.username || "", role: u.role || "" };
+  }
+  return { user: S.meta.reporter || "Tanpa nama", username: "", role: "" };
+}
+function auditSnapshot(){
+  if (!S) return null;
+  return JSON.parse(JSON.stringify({
+    meta: { jettyMode: (S.meta && S.meta.jettyMode) || "laut", product: (S.meta && S.meta.product) || "both" },
+    permits: S.permits || {}
+  }));
+}
+function auditAppend(changes){
+  if (!changes || !changes.length) return;
+  if (!Array.isArray(S.log)) S.log=[];
+  const actor = auditActor();
+  S.log.push({
+    id: "log-" + Date.now() + "-" + Math.random().toString(36).slice(2,8),
+    at: new Date().toISOString(),
+    user: actor.user,
+    username: actor.username,
+    role: actor.role,
+    changes: changes.slice()
+  });
+}
+function auditDiff(before){
+  const out = [];
+  if (!before) return out;
+  const bmeta = before.meta || {};
+  const cmeta = S.meta || {};
+  const jettyLabel = { laut: "Jetty Laut", sungai: "Jetty Sungai" };
+  const productLabelLog = { both: "Belum diputuskan", bbn: "BBN", bbm: "BBM/Migas" };
+  if ((bmeta.jettyMode || "laut") !== (cmeta.jettyMode || "laut")) {
+    out.push("Skenario jetty: " + (jettyLabel[bmeta.jettyMode || "laut"] || bmeta.jettyMode || "laut") + " → " + (jettyLabel[cmeta.jettyMode || "laut"] || cmeta.jettyMode || "laut"));
+  }
+  if ((bmeta.product || "both") !== (cmeta.product || "both")) {
+    out.push("Produk: " + (productLabelLog[bmeta.product || "both"] || bmeta.product || "both") + " → " + (productLabelLog[cmeta.product || "both"] || cmeta.product || "both"));
+  }
+  const statusLabel = { belum: "Belum mulai", berjalan: "Berjalan", selesai: "Selesai", na: "Tidak berlaku" };
+  const sourceLabel = { baru: "Izin baru", eksisting: "Kandidat eksisting RU IV", adendum: "Adendum" };
+  const fuStatus = { open: "terbuka", done: "selesai" };
+  const beforePermits = before.permits || {};
+  const afterPermits = S.permits || {};
+  const ids = Array.from(new Set(Object.keys(beforePermits).concat(Object.keys(afterPermits))));
+  ids.sort((a,b) => (ORDER[a] || 999) - (ORDER[b] || 999));
+  ids.forEach(id => {
+    const a = beforePermits[id];
+    const b = afterPermits[id];
+    if (!a && b) { out.push("Izin No. " + id + " ditambahkan."); return; }
+    if (a && !b) { out.push("Izin No. " + id + " dihapus."); return; }
+    if (!a || !b) return;
+    const definition = PERMITS.find(p => p.id === id);
+    const prefix = "Izin No. " + id + (definition ? " — " + short(definition.judul, 70) : "") + ": ";
+    if ((a.status || "") !== (b.status || "")) {
+      out.push(prefix + "status " + (statusLabel[a.status] || a.status) + " → " + (statusLabel[b.status] || b.status));
+    }
+    if ((a.pic || "") !== (b.pic || "")) {
+      out.push(prefix + "PIC " + (a.pic || "(kosong)") + " → " + (b.pic || "(kosong)"));
+    }
+    if ((a.source || "baru") !== (b.source || "baru")) {
+      out.push(prefix + "sumber " + (sourceLabel[a.source] || a.source) + " → " + (sourceLabel[b.source] || b.source));
+    }
+    ["target", "berlaku"].forEach(key => {
+      if ((a[key] || "") !== (b[key] || "")) {
+        out.push(prefix + (key === "target" ? "target terbit" : "masa berlaku") + " " + (a[key] || "(kosong)") + " → " + (b[key] || "(kosong)"));
+      }
+    });
+    const checklist = {
+      alur: (definition && definition.alur) || [],
+      dokumen: (definition && definition.dokumen) || [],
+      pen: PEN,
+      eks: EKS
+    };
+    const checklistName = { alur: "Checklist alur", dokumen: "Checklist dokumen", pen: "Checklist penyelesaian", eks: "Checklist eksisting" };
+    ["alur", "dokumen", "pen", "eks"].forEach(key => {
+      const aa = Array.isArray(a[key]) ? a[key] : [];
+      const bb = Array.isArray(b[key]) ? b[key] : [];
+      const n = Math.max(aa.length, bb.length);
+      for (let i = 0; i < n; i++) {
+        if (!!aa[i] !== !!bb[i]) {
+          const label = (checklist[key] && checklist[key][i]) ? short(checklist[key][i], 90) : ("Butir " + (i + 1));
+          out.push(prefix + checklistName[key] + " #" + (i + 1) + " \"" + label + "\" " + (bb[i] ? "dicentang" : "dibatalkan"));
+        }
+      }
+    });
+    const keyFollow = f => (f.date || "") + "|" + (f.text || "") + "|" + (f.by || "");
+    const groupFollow = list => {
+      const map = new Map();
+      (Array.isArray(list) ? list : []).forEach(f => {
+        const k = keyFollow(f);
+        if (!map.has(k)) map.set(k, []);
+        map.get(k).push(f);
+      });
+      return map;
+    };
+    const fa = groupFollow(a.followups);
+    const fb = groupFollow(b.followups);
+    Array.from(new Set(Array.from(fa.keys()).concat(Array.from(fb.keys())))).forEach(k => {
+      const aa = fa.get(k) || [];
+      const bb = fb.get(k) || [];
+      const n = Math.max(aa.length, bb.length);
+      for (let i = 0; i < n; i++) {
+        if (!aa[i]) out.push(prefix + "tindak lanjut ditambahkan: \"" + short(bb[i].text || "", 110) + "\"");
+        else if (!bb[i]) out.push(prefix + "tindak lanjut dihapus: \"" + short(aa[i].text || "", 110) + "\"");
+        else if ((aa[i].status || "") !== (bb[i].status || "")) {
+          out.push(prefix + "tindak lanjut \"" + short(bb[i].text || "", 90) + "\": " + (fuStatus[aa[i].status] || aa[i].status || "-") + " → " + (fuStatus[bb[i].status] || bb[i].status || "-"));
+        }
+      }
+    });
+  });
+  return out;
+}
+function mergeLogs(a, b){
+  const out = [];
+  const seen = new Set();
+  (Array.isArray(a) ? a : []).concat(Array.isArray(b) ? b : []).forEach(entry => {
+    if (!entry || typeof entry !== "object") return;
+    const key = entry.id || [entry.at || "", entry.user || "", JSON.stringify(entry.changes || [])].join("|");
+    if (seen.has(key)) return;
+    seen.add(key);
+    out.push(entry);
+  });
+  return out.sort((x, y) => String(x.at || "").localeCompare(String(y.at || "")));
+}
+function logDateTime(iso){
+  try {
+    return new Date(iso).toLocaleString("id-ID", {
+      day: "2-digit", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta"
+    }) + " WIB";
+  } catch (e) {
+    return iso || "-";
+  }
+}
+function openLogModal(){
+  const list = document.getElementById("grcLogList");
+  const summary = document.getElementById("grcLogSummary");
+  const entries = (Array.isArray(S.log) ? S.log.slice() : []).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  if (summary) summary.innerHTML = "Total <b>" + entries.length + "</b> entri. Terbaru di atas; semua entri ditampilkan.";
+  const canReset = Boolean(window.grcCurrentUser && ["admin", "superuser"].includes(window.grcCurrentUser.role));
+  const logActions = document.getElementById("grcLogActions");
+  if (logActions) logActions.hidden = !(canReset && entries.length > 0);
+  if (list) {
+    if (!entries.length) {
+      list.innerHTML = '<div class="grc-log-empty">Belum ada perubahan yang tercatat.</div>';
+    } else {
+      list.innerHTML = entries.map(entry => {
+        const changes = Array.isArray(entry.changes) ? entry.changes : [];
+        const identity = [entry.username ? "@" + entry.username : "", entry.role || ""].filter(Boolean).join(" · ");
+        return '<article class="grc-log-item">' +
+          '<div class="grc-log-top"><span class="grc-log-user">' + esc(entry.user || "Tanpa nama") + '</span>' +
+          (identity ? '<span class="grc-log-identity">' + esc(identity) + '</span>' : "") +
+          '</div>' +
+          '<div class="grc-log-time">' + esc(logDateTime(entry.at)) + '</div>' +
+          '<ul class="grc-log-changes">' + changes.map(change => '<li>' + esc(change) + '</li>').join("") + '</ul>' +
+          '</article>';
+      }).join("");
+    }
+  }
+  document.getElementById("grcLogModal")?.classList.add("show");
+}
+function closeLogModal(){
+  document.getElementById("grcLogModal")?.classList.remove("show");
+}
+function resetLog(){
+  const actor = window.grcCurrentUser;
+  if (!actor || !["admin", "superuser"].includes(actor.role)) {
+    toast("Hanya Admin dan Super User yang dapat mereset log.");
+    return;
+  }
+  if (!confirm("Hapus SEMUA log perubahan? Tindakan ini tidak dapat dibatalkan.")) return;
+  S.log = [];
+  save();
+  openLogModal();
+  toast("Log berhasil direset.");
+}
 function P(id){ return S.permits[id]; }
 function meta(id){ return EP(id); }
 
@@ -932,11 +1260,12 @@ function progress(id){
 }
 function subPct(arr){ const t=arr.length,d=arr.filter(Boolean).length; return t?Math.round(d/t*100):0; }
 function statusOf(id){ if(isNA(id)) return "na"; const p=progress(id); return p>=100?"selesai":p>0?"berjalan":"belum"; }
-function overall(){ const a=activePermits().map(p=>progress(p.id)); return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
+function counted(id){ return !(base(id).cond && progress(id)===0); }
+function overall(){ const a=activePermits().filter(p=>counted(p.id)).map(p=>progress(p.id)); return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
 function countStatus(){ const c={belum:0,berjalan:0,selesai:0}; activePermits().forEach(p=>c[statusOf(p.id)]++); return c; }
 function countSource(){ const c={baru:0,eksisting:0,adendum:0}; activePermits().forEach(p=>{const s=P(p.id).source||"baru";c[s]++;}); return c; }
 function countAksi(){ const c={SELESAI:0,BERJALAN:0,SEKARANG:0,SEGERA:0,TERJADWAL:0}; activePermits().forEach(p=>c[p.aksi]++); return c; }
-function phaseProgress(ids){ const a=ids.filter(id=>!isNA(id)).map(progress); return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
+function phaseProgress(ids){ ids=ids.filter(counted); const a=ids.filter(id=>!isNA(id)).map(progress); return a.length? Math.round(a.reduce((x,y)=>x+y,0)/a.length):0; }
 
 function parseDate(str){
   if(!str) return null;
@@ -987,24 +1316,6 @@ document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
   if(v==="flow") renderFlow();
   if(v==="steps") renderSteps();
 });
-
-function goAppHome(){
-  const trackTab=document.querySelector('.tab[data-tab="track"]');
-  if(trackTab) trackTab.click();
-
-  const q=document.getElementById("q");
-  if(q) q.value="";
-  ["fg","fs","fa"].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el) el.value="";
-  });
-  const sort=document.getElementById("fo");
-  if(sort) sort.value="urutan";
-
-  document.querySelectorAll(".modal.show").forEach(m=>m.classList.remove("show"));
-  renderTrack();
-  window.scrollTo({top:0,behavior:"smooth"});
-}
 
 // ====================== TRACK VIEW ======================
 function renderTrack(){
@@ -1133,6 +1444,8 @@ function card(p){
           <label>${T('c_pic')}</label>
           <input type="text" value="${esc(s.pic)}" placeholder="${T('c_pic_ph')}" onchange="setPic('${p.id}',this.value)">
         </div>
+        <div class="field"><label>Target terbit</label><input type="date" value="${s.target||''}" onchange="setDate('${p.id}','target',this.value)"></div>
+        <div class="field"><label>Berlaku sampai ${s.berlaku&&(new Date(s.berlaku)-new Date())<1.6e10?'<b style="color:#b00020">⚠ kedaluwarsa / kurang dari 6 bulan</b>':''}</label><input type="date" value="${s.berlaku||''}" onchange="setDate('${p.id}','berlaku',this.value)"></div>
       </div>
 
       <div class="sec-h" style="margin-top:16px">${T('c_fu')}</div>
@@ -1616,12 +1929,15 @@ function addHistPoint(){
 function clearHist(){ if(confirm(tlang("Hapus seluruh riwayat tren?","Clear all trend history?"))){ S.history=[]; recordSnapshot(); lsSet(KEY,JSON.stringify(S)); renderDetail(); toast(tlang("Riwayat tren dihapus","Trend history cleared")); } }
 
 // ====================== MERGE / SHAPE ======================
+DEPS["18"]=[];ORDER["18"]=38;DEPS["19"]=["9"];ORDER["19"]=39;DEPS["20"]=[];ORDER["20"]=40;DEPS["21"]=[];ORDER["21"]=41;DEPS["22"]=[];ORDER["22"]=42;DEPS["23"]=[];ORDER["23"]=43;DEPS["24"]=[];ORDER["24"]=44;DEPS["25"]=[];ORDER["25"]=45;DEPS["26"]=[];ORDER["26"]=46;DEPS["27"]=[];ORDER["27"]=47;DEPS["28"]=[];ORDER["28"]=48;DEPS["29"]=[];ORDER["29"]=49;DEPS["30"]=[];ORDER["30"]=50;DEPS["31"]=[];ORDER["31"]=51;PHASES[0].ids.push("18");PHASES[2].ids.push("19");PHASES[0].ids.push("20");PHASES[0].ids.push("21");PHASES[2].ids.push("22");PHASES[2].ids.push("23");PHASES[1].ids.push("24");PHASES[1].ids.push("25");PHASES[1].ids.push("26");PHASES[1].ids.push("27");PHASES[2].ids.push("28");PHASES[0].ids.push("29");PHASES[1].ids.push("30");PHASES[1].ids.push("31");
+DEPS["32"]=[];ORDER["32"]=52;PHASES[2].ids.push("32");DEPS["33"]=[];ORDER["33"]=53;PHASES[3].ids.push("33");DEPS["34"]=[];ORDER["34"]=54;PHASES[2].ids.push("34");DEPS["35"]=[];ORDER["35"]=55;PHASES[2].ids.push("35");DEPS["36"]=[];ORDER["36"]=56;PHASES[2].ids.push("36");DEPS["37"]=[];ORDER["37"]=57;PHASES[2].ids.push("37");DEPS["38"]=[];ORDER["38"]=58;PHASES[2].ids.push("38");DEPS["39"]=[];ORDER["39"]=59;PHASES[2].ids.push("39");DEPS["40"]=[];ORDER["40"]=60;PHASES[2].ids.push("40");DEPS["41"]=[];ORDER["41"]=61;PHASES[2].ids.push("41");DEPS["42"]=[];ORDER["42"]=62;PHASES[2].ids.push("42");DEPS["43"]=[];ORDER["43"]=63;PHASES[2].ids.push("43");DEPS["44"]=[];ORDER["44"]=64;PHASES[0].ids.push("44");DEPS["45"]=[];ORDER["45"]=65;PHASES[2].ids.push("45");DEPS["46"]=[];ORDER["46"]=66;PHASES[3].ids.push("46");DEPS["47"]=[];ORDER["47"]=67;PHASES[1].ids.push("47");DEPS["48"]=[];ORDER["48"]=68;PHASES[2].ids.push("48");
 function ensureShape(s){
   if(!s.meta) s.meta={reporter:"",updated:new Date().toISOString(),jettyMode:"laut"};
   if(!s.meta.jettyMode) s.meta.jettyMode="laut";
   if(!s.meta.product) s.meta.product="both";
   if(!s.meta.lang) s.meta.lang="id";
   if(!s.history) s.history=[];
+  if(!Array.isArray(s.log)) s.log=[];
   if(!s.permits) s.permits={};
   const _S=S; S=s; // sementara agar EP membaca mode dari s
   PERMITS.forEach(p=>{
@@ -1647,6 +1963,7 @@ function mergeState(base, inc){
   Object.keys(inc.permits||{}).forEach(id=>{
     const b=inc.permits[id]; let a=out.permits[id];
     if(!a){ out.permits[id]=b; return; }
+    ["target","berlaku","pic"].forEach(k=>{ if(!a[k]&&b[k]) a[k]=b[k]; });
     ["alur","dokumen","pen","eks"].forEach(k=>{ if(a[k]&&b[k]) for(let i=0;i<Math.min(a[k].length,b[k].length);i++) a[k][i]=a[k][i]||b[k][i]; });
     if((rank[b.status]||0)>(rank[a.status]||0)) a.status=b.status;
     if((b.updated||"")>(a.updated||"")){ if(b.pic) a.pic=b.pic; if(b.source) a.source=b.source; }
@@ -1657,12 +1974,20 @@ function mergeState(base, inc){
   const hmap={}; (out.history||[]).forEach(h=>hmap[h.week]=h);
   (inc.history||[]).forEach(h=>{ const e=hmap[h.week]; if(!e) hmap[h.week]=h; else { e.overall=Math.max(e.overall,h.overall); if(h.phases&&!e.phases) e.phases=h.phases; } });
   out.history=Object.values(hmap).sort((a,b)=>a.week<b.week?-1:1);
+  out.log=mergeLogs(out.log, inc.log);
   return out;
 }
 function applyIncoming(inc, allowMerge){
   let merge=false;
   if(allowMerge) merge=confirm(tlang("Gabungkan dengan data saat ini?\n\nOK = GABUNG (rekomendasi multi-user)\nBatal = GANTI total dengan data ini","Merge with current data?\n\nOK = MERGE (recommended for multi-user)\nCancel = REPLACE entirely with this data"));
-  S = merge? mergeState(S,inc) : ensureShape(inc);
+  const currentLog = Array.isArray(S.log) ? S.log : [];
+  if (merge) {
+    S = mergeState(S,inc);
+  } else {
+    S = ensureShape(inc);
+    S.log = mergeLogs(currentLog, S.log);
+  }
+  if (window.grcCurrentUser) S.meta.reporter = window.grcCurrentUser.name || window.grcCurrentUser.username || S.meta.reporter;
   save(); refreshAll(); toast(merge?tlang("Data digabung","Data merged"):tlang("Data dimuat","Data loaded"));
 }
 function refreshAll(){ applyI18n(); syncLangSeg(); syncReporterInput(); syncJettySeg(); syncProductSeg(); renderTrack(); const at=document.querySelector(".tab.active").dataset.tab; if(at==="detail")renderDetail(); if(at==="exec")renderExec(); if(at==="schedule")renderSchedule(); if(at==="flow")renderFlow(); if(at==="steps")renderSteps(); }
@@ -1679,7 +2004,7 @@ function importJSON(e){
   const r=new FileReader(); r.onload=()=>{ try{ applyIncoming(JSON.parse(r.result), true); }catch(err){ toast(tlang("File tidak valid","Invalid file")); } };
   r.readAsText(f); e.target.value="";
 }
-function resetAll(){ if(confirm(tlang("Reset semua progress & tindak lanjut ke kondisi awal?","Reset all progress & follow-ups to initial state?"))){ S=seed(); save(); refreshAll(); toast(tlang("Direset","Reset done")); } }
+function resetAll(){ if(confirm(tlang("Reset semua progress & tindak lanjut ke kondisi awal?","Reset all progress & follow-ups to initial state?"))){ const oldLog = Array.isArray(S.log) ? S.log : []; const oldReporter = S.meta.reporter || ""; S=seed(); S.log=oldLog; S.meta.reporter=oldReporter; auditBaseline=auditSnapshot(); auditAppend(["Reset semua progress, checklist, dan tindak lanjut ke kondisi awal."]); save(); refreshAll(); toast(tlang("Direset","Reset done")); } }
 
 // ====================== FILE SYSTEM ACCESS (shared file) ======================
 let fileHandle=null;
@@ -1869,6 +2194,259 @@ syncReporterInput(); syncJettySeg(); syncProductSeg();
 (async()=>{ try{ if(FS_OK){ const h=await idbGet("fh"); if(h){ fileHandle=h; updateShareUI(); } } }catch(e){} updateShareUI(); })();
 renderTrack();
 
+</script>
+
+<script>
+(function () {
+  const AUTH_URL = 'https://kxphqjokjtvgnrpnnzsp.supabase.co';
+  const AUTH_KEY = 'sb_publishable_whlAFMkaFntjl2JgefJfqg_8KrOfz8J';
+  const gate = document.getElementById('grcAuthGate');
+  const form = document.getElementById('grcAuthForm');
+  const usernameInput = document.getElementById('grcAuthUsername');
+  const passwordInput = document.getElementById('grcAuthPassword');
+  const alertBox = document.getElementById('grcAuthAlert');
+  const submit = document.getElementById('grcAuthSubmit');
+  const userBox = document.getElementById('grcUserBox');
+  const userName = document.getElementById('grcUserName');
+  const settingsBtn = document.getElementById('grcSettingsBtn');
+  const settingsModal = document.getElementById('grcSettingsModal');
+  const settingsTitle = document.getElementById('grcSettingsTitle');
+  const manageSection = document.getElementById('grcManageSection');
+  const manageUnavailable = document.getElementById('grcManageUnavailable');
+  const passwordForm = document.getElementById('grcChangePasswordForm');
+  const passwordAlert = document.getElementById('grcPasswordAlert');
+  let authClient = null;
+  let authUser = null;
+
+  try {
+    authClient = window.supabase?.createClient
+      ? window.supabase.createClient(AUTH_URL, AUTH_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
+      : null;
+  } catch (error) {
+    console.error('GRC: klien Supabase gagal dibuat.', error);
+    authClient = null;
+  }
+
+  const emailFor = (username) => `${String(username || '').trim().toLowerCase()}@emira.local`;
+
+  function showAlert(message) {
+    if (!alertBox) return;
+    alertBox.hidden = !message;
+    alertBox.textContent = message || '';
+  }
+
+  function showGate(message) {
+    document.body.classList.add('grc-locked');
+    if (gate) gate.hidden = false;
+    if (userBox) userBox.hidden = true;
+    if (settingsBtn) settingsBtn.hidden = true;
+    settingsModal?.classList.remove('show');
+    document.getElementById('grcLogModal')?.classList.remove('show');
+    window.grcCurrentUser = null;
+    showAlert(message || '');
+    window.setTimeout(() => usernameInput?.focus(), 80);
+  }
+
+  function hideGate() {
+    if (gate) gate.hidden = true;
+    document.body.classList.remove('grc-locked');
+  }
+
+  async function fetchProfile(userId) {
+    if (!authClient) throw new Error('Supabase belum siap.');
+    const { data, error } = await authClient.from('profiles').select('*').eq('id', userId).maybeSingle();
+    if (error) throw error;
+    return data;
+  }
+
+  function applyUser(profile) {
+    authUser = profile;
+    window.grcCurrentUser = {
+      id: profile.id,
+      username: profile.username || '',
+      name: profile.name || profile.username || '',
+      role: profile.role || 'user'
+    };
+    hideGate();
+    if (userBox) userBox.hidden = false;
+    if (userName) {
+      userName.textContent = profile.name || profile.username;
+      userName.title = `${profile.role || 'user'} · ${profile.username || ''}`;
+    }
+    const canManage = (profile.role === 'admin' || profile.role === 'superuser');
+    const canOpenManagement = canManage && profile.access_emira !== false;
+    if (settingsBtn) {
+      settingsBtn.hidden = false;
+      settingsBtn.textContent = canManage ? 'Pengaturan User' : 'Ubah Password';
+    }
+    if (settingsTitle) settingsTitle.textContent = canManage ? 'Pengaturan User' : 'Pengaturan Akun';
+    if (manageSection) manageSection.hidden = !canOpenManagement;
+    if (manageUnavailable) manageUnavailable.hidden = !(canManage && profile.access_emira === false);
+    if (typeof setReporter === 'function') setReporter(profile.name || profile.username || '');
+    if (typeof syncReporterInput === 'function') syncReporterInput();
+  }
+
+  async function login(event) {
+    event.preventDefault();
+    if (!authClient) {
+      showAlert('Supabase belum siap. Periksa koneksi lalu muat ulang.');
+      return;
+    }
+    const username = usernameInput?.value.trim().toLowerCase() || '';
+    const password = passwordInput?.value || '';
+    if (!username || !password) {
+      showAlert('Username dan password wajib diisi.');
+      return;
+    }
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = 'Memproses...';
+    }
+    showAlert('');
+    try {
+      const { data, error } = await authClient.auth.signInWithPassword({ email: emailFor(username), password });
+      if (error || !data?.user) {
+        showAlert('Username atau password tidak sesuai.');
+        passwordInput?.select();
+        return;
+      }
+      const profile = await fetchProfile(data.user.id);
+      if (!profile || profile.status !== 'active') {
+        await authClient.auth.signOut();
+        showAlert(profile ? 'Akun ini nonaktif. Hubungi Admin.' : 'Profil akun belum tersedia. Hubungi Admin.');
+        return;
+      }
+      if (profile.access_grc === false) {
+        await authClient.auth.signOut();
+        showAlert('Akun ini tidak memiliki akses ke Tracking Perizinan. Hubungi Admin.');
+        return;
+      }
+      passwordInput.value = '';
+      applyUser(profile);
+    } catch (error) {
+      console.error('GRC: login gagal.', error);
+      showAlert('Tidak dapat terhubung ke Supabase. Project mungkin dipause atau koneksi bermasalah.');
+    } finally {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = 'Masuk';
+      }
+    }
+  }
+
+  window.grcOpenSettings = function () {
+    if (!authUser) return;
+    if (passwordAlert) {
+      passwordAlert.hidden = true;
+      passwordAlert.textContent = '';
+    }
+    document.getElementById('grcChangePasswordForm')?.reset();
+    settingsModal?.classList.add('show');
+  };
+
+  window.grcCloseSettings = function () {
+    settingsModal?.classList.remove('show');
+  };
+
+  window.grcOpenUserManagement = function () {
+    if (!authUser) return;
+    if (authUser.role !== 'admin' && authUser.role !== 'superuser') {
+      showAlert('Hanya Admin dan Super User yang dapat membuka pengaturan user.');
+      return;
+    }
+    if (authUser.access_emira === false) {
+      showAlert('Akun Anda tidak memiliki akses ke halaman pengaturan user e-MIRA.');
+      return;
+    }
+    window.open('../e-mira/index.html#akun', '_blank', 'noopener');
+    window.grcCloseSettings();
+  };
+
+  async function changePassword(event) {
+    event.preventDefault();
+    if (!authClient || !authUser) return;
+    const current = document.getElementById('grcCurrentPassword')?.value || '';
+    const next = document.getElementById('grcNewPassword')?.value || '';
+    const confirm = document.getElementById('grcConfirmNewPassword')?.value || '';
+    const errors = [];
+    if (passwordAlert) {
+      passwordAlert.hidden = true;
+      passwordAlert.textContent = '';
+    }
+    if (!current) errors.push('Password saat ini wajib diisi.');
+    if (next.length < 6) errors.push('Password baru minimal 6 karakter.');
+    if (next !== confirm) errors.push('Konfirmasi password baru tidak sama.');
+    if (errors.length) {
+      if (passwordAlert) {
+        passwordAlert.hidden = false;
+        passwordAlert.textContent = errors.join(' ');
+      }
+      return;
+    }
+    try {
+      const { error: verifyError } = await authClient.auth.signInWithPassword({
+        email: emailFor(authUser.username),
+        password: current
+      });
+      if (verifyError) {
+        if (passwordAlert) {
+          passwordAlert.hidden = false;
+          passwordAlert.textContent = 'Password saat ini tidak sesuai.';
+        }
+        document.getElementById('grcCurrentPassword')?.select();
+        return;
+      }
+      const { error: updateError } = await authClient.auth.updateUser({ password: next });
+      if (updateError) throw updateError;
+      passwordForm?.reset();
+      window.grcCloseSettings();
+      toast('Password berhasil diperbarui.');
+    } catch (error) {
+      console.error('GRC: password tidak dapat diperbarui.', error);
+      if (passwordAlert) {
+        passwordAlert.hidden = false;
+        passwordAlert.textContent = 'Password tidak dapat diperbarui. Periksa koneksi lalu coba lagi.';
+      }
+    }
+  }
+
+  window.grcLogout = async function () {
+    try { await authClient?.auth.signOut(); } catch (error) { console.warn('GRC: logout gagal.', error); }
+    authUser = null;
+    if (userBox) userBox.hidden = true;
+    showGate('Anda telah keluar.');
+  };
+
+  form?.addEventListener('submit', login);
+  passwordForm?.addEventListener('submit', changePassword);
+  document.getElementById('grcOpenUserManagementBtn')?.addEventListener('click', window.grcOpenUserManagement);
+
+  (async function boot() {
+    if (!authClient) {
+      showGate('Supabase belum siap. Periksa koneksi lalu muat ulang.');
+      return;
+    }
+    try {
+      const { data: { session } } = await authClient.auth.getSession();
+      if (session?.user) {
+        const profile = await fetchProfile(session.user.id);
+        if (profile && profile.status === 'active' && profile.access_grc !== false) {
+          applyUser(profile);
+          return;
+        }
+        await authClient.auth.signOut();
+        if (profile && profile.status === 'active' && profile.access_grc === false) {
+          showGate('Akun ini tidak memiliki akses ke Tracking Perizinan. Hubungi Admin.');
+          return;
+        }
+      }
+      showGate();
+    } catch (error) {
+      console.error('GRC: sesi tidak dapat dimuat.', error);
+      showGate('Tidak dapat terhubung ke Supabase. Project mungkin dipause atau koneksi bermasalah.');
+    }
+  })();
+})();
 </script>
 </body>
 </html>
