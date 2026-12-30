@@ -406,6 +406,11 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
 .grc-settings-alert[hidden]{display:none}
 .grc-settings-divider{height:1px;background:var(--line);margin:20px 0 2px}
 .grc-settings-section-title{font-size:13px;color:var(--navy);margin:0 0 6px}
+.grc-idle-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.grc-idle-actions .btn{background:var(--navy);color:#fff}
+.grc-idle-actions .btn:hover{background:var(--teal)}
+.grc-idle-actions .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.grc-idle-actions .btn.ghost:hover{background:var(--soft2)}
 
 
 /* ---------- Change log ---------- */
@@ -652,6 +657,21 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
       <div class="note-sm"><b>Penggabungan (merge):</b> menggabungkan kemajuan dari banyak orang — centang & tindak lanjut digabung, status diambil yang paling maju. Centang yang dibatalkan tidak ikut tergabung. Untuk menghindari bentrok, sebaiknya satu file dipegang sebagai acuan dan koordinasikan jadwal edit.</div>
 
       <div class="share-btns" style="margin-top:16px"><button class="btn ghost" onclick="closeShare()" data-i18n="m_close">Tutup</button></div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="grcIdleModal" role="alertdialog" aria-modal="true" aria-labelledby="grcIdleTitle" aria-describedby="grcIdleText" style="z-index:400">
+  <div class="mbox" style="max-width:430px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 5a5 5 0 1 1-5 5 5 5 0 0 1 5-5zm0 3a2 2 0 1 0 2 2 2 2 0 0 0-2-2z"/></svg>
+      <h3 id="grcIdleTitle">Sesi Akan Berakhir</h3>
+    </div>
+    <div class="mbody">
+      <p id="grcIdleText" style="font-size:13px;line-height:1.6;margin:0">Tidak ada aktivitas selama beberapa waktu. Anda akan keluar otomatis dalam <strong id="grcIdleCountdown">60</strong> detik.</p>
+      <div class="grc-idle-actions">
+        <button type="button" class="btn ghost" id="grcIdleStayBtn">Tetap Masuk</button>
+        <button type="button" class="btn" id="grcIdleLogoutBtn" style="background:#b23a3a">Keluar Sekarang</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2218,6 +2238,24 @@ renderTrack();
   let authClient = null;
   let authUser = null;
 
+  const DEFAULT_IDLE_TIMEOUT_MINUTES = 30;
+  const DEFAULT_IDLE_WARNING_SECONDS = 60;
+  const IDLE_SETTINGS_KEY = 'grc_idle_settings_v1';
+  const EMIRA_IDLE_SETTINGS_KEY = 'emira_idle_settings_v1';
+  const IDLE_ACTIVITY_KEY = 'emira_last_activity_v1';
+  const IDLE_CHECK_INTERVAL_MS = 5000;
+  let idleTimeoutMinutes = DEFAULT_IDLE_TIMEOUT_MINUTES;
+  let idleWarningSeconds = DEFAULT_IDLE_WARNING_SECONDS;
+  let idleTimeoutMs = idleTimeoutMinutes * 60 * 1000;
+  let idleWarningMs = idleWarningSeconds * 1000;
+  let idleLastActivity = Date.now();
+  let idleLastPersisted = 0;
+  let idleTimer = null;
+  let idleCountdownTimer = null;
+  let idleWarningOpen = false;
+  let idleLoggingOut = false;
+  let idleListenersBound = false;
+
   try {
     authClient = window.supabase?.createClient
       ? window.supabase.createClient(AUTH_URL, AUTH_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } })
@@ -2229,6 +2267,194 @@ renderTrack();
 
   const emailFor = (username) => `${String(username || '').trim().toLowerCase()}@emira.local`;
 
+  function validateIdleSettings(minutes, seconds) {
+    const timeout = Number(minutes);
+    const warning = Number(seconds);
+    if (!Number.isInteger(timeout) || timeout < 5 || timeout > 240) return null;
+    if (!Number.isInteger(warning) || warning < 15 || warning > 120) return null;
+    if (warning >= timeout * 60) return null;
+    return { idleTimeoutMinutes: timeout, idleWarningSeconds: warning };
+  }
+
+  function applyIdleSettings(settings, persist = true) {
+    const valid = validateIdleSettings(settings?.idleTimeoutMinutes, settings?.idleWarningSeconds);
+    if (!valid) return false;
+    idleTimeoutMinutes = valid.idleTimeoutMinutes;
+    idleWarningSeconds = valid.idleWarningSeconds;
+    idleTimeoutMs = idleTimeoutMinutes * 60 * 1000;
+    idleWarningMs = idleWarningSeconds * 1000;
+    if (persist) {
+      try { window.localStorage.setItem(IDLE_SETTINGS_KEY, JSON.stringify(valid)); } catch (error) { /* abaikan */ }
+    }
+    return true;
+  }
+
+  function loadCachedIdleSettings() {
+    try {
+      const raw = window.localStorage.getItem(IDLE_SETTINGS_KEY)
+        || window.localStorage.getItem(EMIRA_IDLE_SETTINGS_KEY);
+      if (raw) applyIdleSettings(JSON.parse(raw), false);
+    } catch (error) {
+      console.warn('GRC: pengaturan auto logout lokal tidak dapat dibaca.', error);
+    }
+  }
+
+  async function loadIdleSettingsFromCloud() {
+    if (!authClient) return false;
+    const { data, error } = await authClient.from('app_state').select('data').eq('id', 'main').maybeSingle();
+    if (error) throw error;
+    const settings = data?.data?.settings;
+    return settings ? applyIdleSettings(settings, true) : false;
+  }
+
+  function readIdleTimestamp() {
+    try {
+      const value = Number(window.localStorage.getItem(IDLE_ACTIVITY_KEY));
+      return Number.isFinite(value) && value > 0 ? value : 0;
+    } catch (error) {
+      return 0;
+    }
+  }
+
+  function writeIdleTimestamp(value = idleLastActivity) {
+    try {
+      if (value > 0) window.localStorage.setItem(IDLE_ACTIVITY_KEY, String(value));
+    } catch (error) { /* abaikan */ }
+  }
+
+  function removeIdleTimestamp() {
+    try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
+  }
+
+  function isIdleSessionExpired() {
+    const saved = readIdleTimestamp();
+    return saved > 0 && Date.now() - saved >= idleTimeoutMs;
+  }
+
+  function markIdleActivity() {
+    if (!authUser || idleLoggingOut || idleWarningOpen) return;
+    const now = Date.now();
+    idleLastActivity = now;
+    if (now - idleLastPersisted > 12000) {
+      writeIdleTimestamp(now);
+      idleLastPersisted = now;
+    }
+  }
+
+  function bindIdleEvents() {
+    if (idleListenersBound) return;
+    idleListenersBound = true;
+    const passive = { passive: true };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart', 'mousemove'].forEach((name) => {
+      document.addEventListener(name, markIdleActivity, passive);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        writeIdleTimestamp(idleLastActivity);
+        return;
+      }
+      if (!authUser || idleLoggingOut) return;
+      if (isIdleSessionExpired() || Date.now() - idleLastActivity >= idleTimeoutMs) {
+        performIdleLogout();
+        return;
+      }
+      checkIdleState();
+    });
+    window.addEventListener('focus', () => {
+      if (!authUser || idleLoggingOut) return;
+      if (isIdleSessionExpired() || Date.now() - idleLastActivity >= idleTimeoutMs) {
+        performIdleLogout();
+      }
+    });
+    window.addEventListener('storage', (event) => {
+      if (event.key === EMIRA_IDLE_SETTINGS_KEY && event.newValue) {
+        try {
+          if (applyIdleSettings(JSON.parse(event.newValue), false)) {
+            if (idleWarningOpen && Date.now() - idleLastActivity < idleTimeoutMs - idleWarningMs) {
+              hideIdleWarning();
+            }
+            checkIdleState();
+          }
+        } catch (error) { /* abaikan */ }
+        return;
+      }
+      if (event.key !== IDLE_ACTIVITY_KEY || !authUser || idleLoggingOut) return;
+      if (event.newValue === null) {
+        performIdleLogout();
+        return;
+      }
+      const timestamp = Number(event.newValue);
+      if (!Number.isFinite(timestamp) || timestamp <= idleLastActivity) return;
+      idleLastActivity = timestamp;
+      idleLastPersisted = timestamp;
+      if (idleWarningOpen) hideIdleWarning();
+    });
+  }
+
+  function startIdleWatcher() {
+    if (!authUser) return;
+    bindIdleEvents();
+    idleLoggingOut = false;
+    idleWarningOpen = false;
+    idleLastActivity = Date.now();
+    idleLastPersisted = idleLastActivity;
+    writeIdleTimestamp(idleLastActivity);
+    window.clearInterval(idleTimer);
+    idleTimer = window.setInterval(checkIdleState, IDLE_CHECK_INTERVAL_MS);
+  }
+
+  function stopIdleWatcher() {
+    window.clearInterval(idleTimer);
+    window.clearInterval(idleCountdownTimer);
+    idleTimer = null;
+    idleCountdownTimer = null;
+    if (idleWarningOpen) {
+      idleWarningOpen = false;
+      document.getElementById('grcIdleModal')?.classList.remove('show');
+    }
+  }
+
+  function showIdleWarning() {
+    if (idleWarningOpen || !authUser || idleLoggingOut) return;
+    idleWarningOpen = true;
+    const countdown = document.getElementById('grcIdleCountdown');
+    const render = () => {
+      const remaining = Math.max(0, Math.ceil((idleLastActivity + idleTimeoutMs - Date.now()) / 1000));
+      if (countdown) countdown.textContent = String(remaining);
+      if (remaining <= 0) performIdleLogout();
+    };
+    render();
+    document.getElementById('grcIdleModal')?.classList.add('show');
+    window.clearInterval(idleCountdownTimer);
+    idleCountdownTimer = window.setInterval(render, 1000);
+  }
+
+  function hideIdleWarning() {
+    window.clearInterval(idleCountdownTimer);
+    idleCountdownTimer = null;
+    if (!idleWarningOpen) return;
+    idleWarningOpen = false;
+    document.getElementById('grcIdleModal')?.classList.remove('show');
+  }
+
+  function checkIdleState() {
+    if (!authUser || idleLoggingOut) return;
+    const elapsed = Date.now() - idleLastActivity;
+    if (elapsed >= idleTimeoutMs) {
+      performIdleLogout();
+      return;
+    }
+    if (elapsed >= idleTimeoutMs - idleWarningMs) showIdleWarning();
+  }
+
+  async function performIdleLogout() {
+    if (idleLoggingOut) return;
+    idleLoggingOut = true;
+    hideIdleWarning();
+    stopIdleWatcher();
+    await window.grcLogout(`Sesi berakhir karena tidak ada aktivitas selama ${idleTimeoutMinutes} menit.`);
+  }
+
   function showAlert(message) {
     if (!alertBox) return;
     alertBox.hidden = !message;
@@ -2236,12 +2462,14 @@ renderTrack();
   }
 
   function showGate(message) {
+    stopIdleWatcher();
     document.body.classList.add('grc-locked');
     if (gate) gate.hidden = false;
     if (userBox) userBox.hidden = true;
     if (settingsBtn) settingsBtn.hidden = true;
     settingsModal?.classList.remove('show');
     document.getElementById('grcLogModal')?.classList.remove('show');
+    document.getElementById('grcIdleModal')?.classList.remove('show');
     window.grcCurrentUser = null;
     showAlert(message || '');
     window.setTimeout(() => usernameInput?.focus(), 80);
@@ -2284,6 +2512,7 @@ renderTrack();
     if (manageUnavailable) manageUnavailable.hidden = !(canManage && profile.access_emira === false);
     if (typeof setReporter === 'function') setReporter(profile.name || profile.username || '');
     if (typeof syncReporterInput === 'function') syncReporterInput();
+    startIdleWatcher();
   }
 
   async function login(event) {
@@ -2322,6 +2551,11 @@ renderTrack();
         return;
       }
       passwordInput.value = '';
+      try {
+        await loadIdleSettingsFromCloud();
+      } catch (error) {
+        console.warn('GRC: pengaturan auto logout cloud tidak dapat dibaca; memakai cache lokal.', error);
+      }
       applyUser(profile);
     } catch (error) {
       console.error('GRC: login gagal.', error);
@@ -2410,16 +2644,28 @@ renderTrack();
     }
   }
 
-  window.grcLogout = async function () {
+  window.grcLogout = async function (reason = 'Anda telah keluar.') {
+    stopIdleWatcher();
+    removeIdleTimestamp();
     try { await authClient?.auth.signOut(); } catch (error) { console.warn('GRC: logout gagal.', error); }
     authUser = null;
     if (userBox) userBox.hidden = true;
-    showGate('Anda telah keluar.');
+    showGate(reason);
   };
 
+  document.getElementById('grcIdleStayBtn')?.addEventListener('click', () => {
+    hideIdleWarning();
+    idleLastActivity = Date.now();
+    idleLastPersisted = idleLastActivity;
+    writeIdleTimestamp(idleLastActivity);
+    checkIdleState();
+  });
+  document.getElementById('grcIdleLogoutBtn')?.addEventListener('click', () => performIdleLogout());
   form?.addEventListener('submit', login);
   passwordForm?.addEventListener('submit', changePassword);
   document.getElementById('grcOpenUserManagementBtn')?.addEventListener('click', window.grcOpenUserManagement);
+
+  loadCachedIdleSettings();
 
   (async function boot() {
     if (!authClient) {
@@ -2431,6 +2677,16 @@ renderTrack();
       if (session?.user) {
         const profile = await fetchProfile(session.user.id);
         if (profile && profile.status === 'active' && profile.access_grc !== false) {
+          try {
+            await loadIdleSettingsFromCloud();
+          } catch (error) {
+            console.warn('GRC: pengaturan auto logout cloud tidak dapat dibaca; memakai cache lokal.', error);
+          }
+          if (isIdleSessionExpired()) {
+            await authClient.auth.signOut();
+            showGate(`Sesi berakhir karena tidak ada aktivitas selama ${idleTimeoutMinutes} menit.`);
+            return;
+          }
           applyUser(profile);
           return;
         }
