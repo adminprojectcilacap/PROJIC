@@ -3313,6 +3313,100 @@ ul {
   cursor: pointer;
 }
 
+.name-picker {
+  position: relative;
+}
+
+.name-picker > input {
+  padding-right: 44px;
+}
+
+.name-picker-toggle {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line-strong);
+  border-radius: 0 8px 8px 0;
+  background: #ffffff;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.name-picker-toggle:hover {
+  color: var(--navy);
+  background: #f2f7fa;
+}
+
+.name-picker-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.name-picker-menu {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  max-height: 230px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(11, 41, 59, 0.14);
+}
+
+.name-picker-menu[hidden] {
+  display: none;
+}
+
+.name-picker-head {
+  padding: 5px 9px 7px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.name-picker-option {
+  display: block;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.name-picker-option:hover,
+.name-picker-option:focus-visible {
+  background: #edf5f9;
+  outline: none;
+}
+
+.name-picker-empty {
+  padding: 8px 9px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .input-suffix-wrap {
   position: relative;
 }
@@ -9382,7 +9476,14 @@ body[data-role="user"] [data-worker-create] {
           <div class="form-grid">
             <div class="field full">
               <label for="userName">Nama lengkap <span class="required">*</span></label>
-              <input type="text" id="userName" maxlength="80" placeholder="Nama lengkap" autocomplete="name">
+              <div class="name-picker">
+                <input type="text" id="userName" maxlength="80" placeholder="Nama lengkap" autocomplete="off">
+                <button type="button" class="name-picker-toggle" id="userNameToggle" aria-label="Pilih nama pekerja" aria-haspopup="listbox" aria-controls="userNameMenu" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="name-picker-menu" id="userNameMenu" role="listbox" aria-label="Nama pekerja" hidden></div>
+              </div>
+              <span class="field-note">Pilih nama dari daftar pekerja, atau ketik nama lain di luar daftar.</span>
             </div>
             <div class="field">
               <label for="userUsername">Username <span class="required">*</span></label>
@@ -9502,7 +9603,7 @@ body[data-role="user"] [data-worker-create] {
           </div>
           <div class="settings-note">
             <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
-            <span>Perubahan berlaku untuk semua perangkat yang memakai workspace ini. Peringatan harus lebih pendek daripada batas waktu logout.</span>
+            <span>Perubahan berlaku untuk semua perangkat yang memakai workspace ini, termasuk Tracking Perizinan GRC. Peringatan harus lebih pendek daripada batas waktu logout.</span>
           </div>
         </div>
         <div class="modal-foot">
@@ -18513,6 +18614,53 @@ async function toggleRevealPassword(userId, button) {
   }
 }
 
+function workerNameChoices() {
+  const seen = new Set();
+  return workers
+    .map((worker) => String(worker?.name || '').trim())
+    .filter((name) => {
+      if (!name) return false;
+      const key = name.toLocaleLowerCase('id-ID');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => a.localeCompare(b, 'id-ID', { sensitivity: 'base' }));
+}
+
+function renderUserNameMenu() {
+  const menu = document.getElementById('userNameMenu');
+  if (!menu) return;
+  const names = workerNameChoices();
+  menu.innerHTML = '<div class="name-picker-head">Nama Pekerja</div>' + (
+    names.length
+      ? names.map((name) => `<button type="button" class="name-picker-option" role="option" data-worker-name="${esc(name)}">${esc(name)}</button>`).join('')
+      : '<div class="name-picker-empty">Belum ada data pekerja.</div>'
+  );
+}
+
+function closeUserNameMenu() {
+  const menu = document.getElementById('userNameMenu');
+  const toggle = document.getElementById('userNameToggle');
+  if (menu) menu.hidden = true;
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
+}
+
+function openUserNameMenu() {
+  renderUserNameMenu();
+  const menu = document.getElementById('userNameMenu');
+  const toggle = document.getElementById('userNameToggle');
+  if (menu) menu.hidden = false;
+  if (toggle) toggle.setAttribute('aria-expanded', 'true');
+}
+
+function toggleUserNameMenu() {
+  const menu = document.getElementById('userNameMenu');
+  if (!menu) return;
+  if (menu.hidden) openUserNameMenu();
+  else closeUserNameMenu();
+}
+
 function openUserModal(userId = '') {
   const superUser = isSuperUser();
   const canCreate = superUser || isAdmin();
@@ -18596,6 +18744,8 @@ function openUserModal(userId = '') {
   }
   if (note) note.textContent = 'Wajib diisi untuk akun baru. Minimal 6 karakter.';
 
+  renderUserNameMenu();
+  closeUserNameMenu();
   openModal('userModal');
   window.setTimeout(() => document.getElementById('userName')?.focus(), 80);
 }
@@ -18804,6 +18954,27 @@ function bindLoginEvents() {
   document.getElementById('logoutButton')?.addEventListener('click', () => logout());
   document.getElementById('addUserBtn')?.addEventListener('click', () => openUserModal());
   document.getElementById('userForm')?.addEventListener('submit', saveUser);
+  document.getElementById('userNameToggle')?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    toggleUserNameMenu();
+  });
+  document.getElementById('userNameMenu')?.addEventListener('click', (event) => {
+    const option = event.target.closest('.name-picker-option');
+    if (!option) return;
+    const input = document.getElementById('userName');
+    if (input) {
+      input.value = String(option.dataset.workerName || '').slice(0, 80);
+      input.focus();
+    }
+    closeUserNameMenu();
+  });
+  document.getElementById('userName')?.addEventListener('input', closeUserNameMenu);
+  document.addEventListener('click', (event) => {
+    if (!event.target?.closest?.('.name-picker')) closeUserNameMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeUserNameMenu();
+  });
   document.getElementById('userTable')?.addEventListener('change', (event) => {
     if (event.target.id === 'userSelectAll') {
       toggleAllVisibleUsers(event.target.checked);
