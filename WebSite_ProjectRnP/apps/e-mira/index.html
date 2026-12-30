@@ -5101,6 +5101,35 @@ ul {
   line-height: 1.55;
 }
 
+.access-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 6px;
+}
+
+.access-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #334e63;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.access-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.access-check input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .settings-note {
   display: flex;
   align-items: flex-start;
@@ -8044,7 +8073,7 @@ body[data-role="user"] [data-worker-create] {
         </form>
         <div class="login-card-note">
           <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
-          <span>Lupa password atau butuh akun baru? Hubungi Super User e-MIRA.</span>
+          <span>Lupa password atau butuh akun baru? Hubungi Admin.</span>
         </div>
       </section>
     </div>
@@ -9392,6 +9421,14 @@ body[data-role="user"] [data-worker-create] {
                 <option value="active">Aktif</option>
                 <option value="inactive">Nonaktif</option>
               </select>
+            </div>
+            <div class="field full" id="userAccessField">
+              <label>Akses aplikasi</label>
+              <div class="access-checks">
+                <label class="access-check"><input type="checkbox" id="userAccessEmira" checked> e-MIRA</label>
+                <label class="access-check"><input type="checkbox" id="userAccessGrc" checked> Tracking Perizinan GRC</label>
+              </div>
+              <span class="field-note">Otorisasi terpisah per aplikasi. Super User dapat mengubah akses akun lain; Admin dapat memilih akses saat membuat akun User.</span>
             </div>
             <div class="field" id="userPasswordField">
               <label for="userPassword" id="userPasswordLabel">Password <span class="required">*</span></label>
@@ -16977,6 +17014,8 @@ function mapProfileRow(row) {
     position: row.position || '',
     role: row.role === 'viewer' ? 'user' : row.role,
     status: row.status || 'active',
+    accessEmira: row.access_emira !== false,
+    accessGrc: row.access_grc !== false,
     createdAt: row.created_at || new Date().toISOString(),
     updatedAt: row.updated_at || row.created_at || new Date().toISOString()
   };
@@ -17638,6 +17677,11 @@ async function handleLogin(event) {
     if (profile.status !== 'active') {
       await cloud.auth.signOut();
       showLoginAlert('Akun ini nonaktif. Hubungi admin e-MIRA.');
+      return;
+    }
+    if (profile.accessEmira === false) {
+      await cloud.auth.signOut();
+      showLoginAlert('Akun ini tidak memiliki akses ke e-MIRA. Hubungi Admin.');
       return;
     }
 
@@ -18518,7 +18562,16 @@ function openUserModal(userId = '') {
   const confirmField = document.getElementById('userPasswordConfirmField');
   const roleField = document.getElementById('userRoleField');
   const usernameInput = document.getElementById('userUsername');
+  const accessEmiraInput = document.getElementById('userAccessEmira');
+  const accessGrcInput = document.getElementById('userAccessGrc');
   if (roleField) roleField.hidden = !superUser;
+  if (accessEmiraInput) {
+    accessEmiraInput.checked = user ? user.accessEmira !== false : true;
+    accessEmiraInput.disabled = Boolean(user && currentUser && user.id === currentUser.id);
+  }
+  if (accessGrcInput) {
+    accessGrcInput.checked = user ? user.accessGrc !== false : true;
+  }
   if (usernameInput) {
     usernameInput.disabled = isEdit;
     usernameInput.title = isEdit ? 'Username tidak dapat diubah setelah akun dibuat.' : '';
@@ -18580,6 +18633,9 @@ async function saveUser(event) {
   const role = superUser ? selectedRole : 'user';
   const status = document.getElementById('userStatus')?.value || 'active';
   const rawPassword = document.getElementById('userPassword')?.value || '';
+  const selfEditing = Boolean(existing && currentUser && existing.id === currentUser.id);
+  const accessEmira = selfEditing ? true : Boolean(document.getElementById('userAccessEmira')?.checked);
+  const accessGrc = Boolean(document.getElementById('userAccessGrc')?.checked);
   const confirm = document.getElementById('userPasswordConfirm')?.value || '';
   const errors = [];
   const alert = document.getElementById('userFormAlert');
@@ -18655,7 +18711,9 @@ async function saveUser(event) {
           unit,
           position,
           role,
-          status
+          status,
+          access_emira: accessEmira,
+          access_grc: accessGrc
         })
         .eq('id', existing.id)
         .select('*')
@@ -18687,6 +18745,8 @@ async function saveUser(event) {
       unit,
       position,
       role,
+      access_emira: accessEmira,
+      access_grc: accessGrc,
       invited_by: currentUser?.id || null
     });
     if (inviteError) {
@@ -18820,6 +18880,11 @@ async function bootstrapAuth() {
     if (session?.user) {
       const profile = await fetchProfileFromCloud(session.user.id);
       if (profile && profile.status === 'active') {
+        if (profile.accessEmira === false) {
+          await cloud.auth.signOut();
+          showLogin('Akun ini tidak memiliki akses ke e-MIRA. Hubungi Admin.');
+          return;
+        }
         if (isIdleSessionExpired()) {
           await cloud.auth.signOut();
           try { window.localStorage.removeItem(IDLE_ACTIVITY_KEY); } catch (error) { /* abaikan */ }
