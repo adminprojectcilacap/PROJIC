@@ -18,6 +18,8 @@ internal `username@emira.local`.
 
 Saat membuat akun baru, kolom yang wajib diisi adalah **Nama Lengkap**,
 **Username**, **Password**, dan **Nomor HP/WhatsApp**. Email bersifat opsional.
+Nama lengkap dapat dipilih dari daftar **Nama Pekerja** melalui tombol panah di
+kanan kolom; nama di luar daftar tetap dapat diketik manual.
 Password hanya diisi saat akun dibuat. Setelah itu pengguna dapat menggantinya
 melalui **Akun Saya**. Admin dapat menambah akun **User**; edit, nonaktifkan,
 dan pengelolaan tipe akun tetap hanya untuk Super User.
@@ -121,9 +123,15 @@ telah dihapus. Untuk mengosongkan log, buka **Log-Update** lalu tekan **Reset Lo
 
 ### Auto logout
 
-e-MIRA keluar otomatis setelah **30 menit tanpa aktivitas** (default).
-Peringatan muncul **60 detik** sebelum sesi berakhir, dengan pilihan **Tetap
-Masuk** atau **Keluar Sekarang**.
+e-MIRA dan Tracking Perizinan GRC keluar otomatis setelah **30 menit tanpa
+aktivitas** (default). Peringatan muncul **60 detik** sebelum sesi berakhir,
+dengan pilihan **Tetap Masuk** atau **Keluar Sekarang**.
+
+Pengaturan yang sama dipakai oleh kedua aplikasi. GRC membaca pengaturan dari
+`app_state` saat login dan mengikuti perubahan pengaturan e-MIRA yang tersimpan
+di browser. GRC memakai kunci aktivitas sesi yang sama dengan e-MIRA, sehingga
+aktivitas di salah satu aplikasi memperpanjang sesi dan logout/idle di salah
+satu aplikasi mengakhiri sesi yang sama.
 
 Super User dapat mengubahnya melalui:
 
@@ -135,7 +143,7 @@ Pilihan batas waktu: 5, 10, 15, 20, 30, 45, 60, 90, 120, 180, atau 240 menit.
 Pilihan peringatan: 15, 30, 60, 90, atau 120 detik. Peringatan harus lebih pendek
 daripada batas waktu logout.
 
-- Pengaturan disimpan di `app_state` sehingga berlaku untuk semua perangkat.
+- Pengaturan disimpan di `app_state` sehingga berlaku untuk semua perangkat, e-MIRA, dan GRC.
 - Jika cloud tidak tersedia, pengaturan disimpan di cache lokal perangkat.
 - Aktivitas mouse, keyboard, scroll, dan sentuhan memperpanjang sesi.
 - Waktu aktivitas terakhir disimpan di browser, sehingga membuka kembali tab

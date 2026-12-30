@@ -154,8 +154,10 @@ Buka dengan hard refresh (`Ctrl/Cmd + Shift + R`) atau mode incognito:
    bagian **Akses aplikasi** dengan centang **e-MIRA** dan **Tracking Perizinan
    GRC**.
 4. <https://projic.pages.dev/apps/tracking-perizinan-grc/> — login GRC.
-5. Di topbar GRC harus ada tombol **Log-Update** di kanan **Reset**; klik untuk melihat riwayat perubahan
-   dan tombol **Reset Log** (untuk Admin/Super User).
+5. Di topbar GRC harus ada tombol **Log-Update** di kanan **Reset**; klik untuk
+   melihat riwayat perubahan dan tombol **Reset Log** (untuk Admin/Super User).
+6. Biarkan GRC idle sesuai batas e-MIRA (misalnya 5 menit) untuk memastikan
+   dialog peringatan dan logout otomatis muncul.
 
 Label versi e-MIRA tetap:
 
