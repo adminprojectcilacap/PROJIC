@@ -30,7 +30,9 @@ Editor:
 <https://supabase.com/dashboard/project/kxphqjokjtvgnrpnnzsp/sql/new>
 
 Copy seluruh isi [supabase/app-access.sql](supabase/app-access.sql), lalu klik
-**Run**. Hasil yang benar:
+**Run**. Setelah itu jalankan juga
+[supabase/realtime-profiles.sql](supabase/realtime-profiles.sql) agar perubahan
+akun/role/akses langsung tersinkron. Hasil yang benar:
 
 ```text
 Success. No rows returned
@@ -135,7 +137,7 @@ deployments**:
 |---|---|
 | Production branch | `main` |
 | Root directory | kosong |
-| Build command | kosong |
+| Build command | `node -e "const fs=require('fs');fs.writeFileSync('WebSite_ProjectRnP/version.json',JSON.stringify({version:process.env.CF_PAGES_COMMIT_SHA||String(Date.now())}))"` |
 | Build output directory | `WebSite_ProjectRnP` |
 | Framework preset | None |
 | Automatic deployments | aktif |
@@ -158,12 +160,30 @@ Buka dengan hard refresh (`Ctrl/Cmd + Shift + R`) atau mode incognito:
    melihat riwayat perubahan dan tombol **Reset Log** (untuk Admin/Super User).
 6. Biarkan GRC idle sesuai batas e-MIRA (misalnya 5 menit) untuk memastikan
    dialog peringatan dan logout otomatis muncul.
+7. Di halaman login GRC, klik **Preview Dashboard**; pastikan ringkasan status
+   tampil tanpa login dan tombol **Tutup Preview** berfungsi.
 
 Label versi e-MIRA tetap:
 
 ```text
 V.1.0 · Cloud
 ```
+
+## Update versi otomatis
+
+File `version.json` di root situs dipakai untuk mendeteksi deployment baru.
+Build command di atas menulis ulang file itu dengan commit SHA Cloudflare
+setiap kali deploy. Jika build command tidak diisi, update `version.json` secara
+manual setiap kali upload kode.
+
+Tab e-MIRA/GRC yang sedang terbuka memeriksa `version.json` setiap 60 detik dan
+saat tab difokuskan. Jika versi berubah, halaman dimuat ulang otomatis. File
+`_headers` menambahkan `Cache-Control: no-store` untuk halaman aplikasi dan
+`version.json`.
+
+Catatan rollout pertama: tab yang sudah memakai kode lama belum memiliki
+pemeriksaan versi, jadi perlu **satu kali** reload setelah fitur ini diupload.
+Setelah itu update berikutnya berjalan otomatis.
 
 ## Masalah umum
 

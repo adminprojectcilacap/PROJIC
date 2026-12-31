@@ -19,7 +19,12 @@ internal `username@emira.local`.
 Saat membuat akun baru, kolom yang wajib diisi adalah **Nama Lengkap**,
 **Username**, **Password**, dan **Nomor HP/WhatsApp**. Email bersifat opsional.
 Nama lengkap dapat dipilih dari daftar **Nama Pekerja** melalui tombol panah di
-kanan kolom; nama di luar daftar tetap dapat diketik manual.
+kanan kolom. Memilih pekerja akan mengisi otomatis **nomor HP/WhatsApp, email,
+fungsi, dan jabatan** dari data pekerja; semua kolom tetap dapat diubah manual.
+Nama atau nomor HP yang tidak terdaftar tetap dapat diisi langsung.
+
+Pilihan **Tipe akun** untuk akun baru berdefault **User**, dengan urutan pilihan:
+**Super User**, **Admin**, dan **User**.
 Password hanya diisi saat akun dibuat. Setelah itu pengguna dapat menggantinya
 melalui **Akun Saya**. Admin dapat menambah akun **User**; edit, nonaktifkan,
 dan pengelolaan tipe akun tetap hanya untuk Super User.
@@ -33,7 +38,10 @@ Super User dapat mengubah keduanya untuk akun lain. Admin dapat memilih keduanya
 saat membuat akun User. User tidak dapat mengubah otorisasinya sendiri. Akun yang
 tidak memiliki akses ke suatu aplikasi ditolak saat login ke aplikasi tersebut.
 Jalankan [`supabase/app-access.sql`](supabase/app-access.sql) sekali untuk
-menambahkan kolom akses ini.
+menambahkan kolom akses ini, lalu
+[`supabase/realtime-profiles.sql`](supabase/realtime-profiles.sql) agar
+perubahan akun, role, status, dan akses langsung tampil pada user lain dan
+pencabutan akses langsung logout.
 
 Setelah akun berhasil dibuat, password ditampilkan **satu kali** dalam dialog
 dengan tombol **Salin Password**. Password tidak disimpan di database,
@@ -99,6 +107,9 @@ dikunci.
 - Password tidak disimpan di GRC; verifikasi dilakukan Supabase Auth.
 - Akun nonaktif tidak dapat masuk.
 - Akun dan password dikelola dari e-MIRA melalui menu **Akun**.
+- Perubahan profil, role, status, dan akses disiarkan realtime. Jika akses GRC
+  atau e-MIRA dicabut, akun dinonaktifkan, atau akun dihapus, sesi yang sedang
+  terbuka langsung logout.
 - Login e-MIRA dan GRC memakai sesi Supabase yang sama di browser tersebut.
 - Data GRC masih tersimpan di `localStorage`/`IndexedDB` browser, belum
   disinkronkan ke Supabase. Login tidak mengubah lokasi penyimpanan data GRC.
@@ -113,6 +124,17 @@ Tombol itu membuka dialog yang terhubung ke **pengaturan user e-MIRA**:
 - **User** hanya dapat mengubah password sendiri melalui dialog Pengaturan di
   GRC. Jika lupa password, pengguna harus menghubungi Admin.
 
+Tombol **Preview Dashboard** tersedia di **halaman login GRC**, sehingga status
+terakhir dapat dilihat tanpa login. Tampilan hanya berupa ringkasan: progress
+keseluruhan, jumlah status, progress fase, status per kelompok izin, dan tabel
+progress per izin. Setiap baris menampilkan nomor, nama izin, kelompok, status,
+dan persentase progress. Selama preview aktif, halaman login/aplikasi utama
+dikunci dan checklist, tindak lanjut, serta tombol pengubahan tidak dapat
+diakses. Klik **Tutup Preview** untuk kembali.
+
+Preview tanpa login memakai data terakhir yang tersimpan di browser tersebut,
+bukan data cloud lintas perangkat.
+
 Tombol **Log-Update** di topbar GRC (di kanan **Reset**) menampilkan seluruh riwayat perubahan data. Setiap
 entri ditampilkan berurutan: nama pengguna, waktu perubahan (WIB), lalu rincian
 perubahan yang dilakukan. Log disimpan di `S.log` dan tidak dipotong jumlah
@@ -120,6 +142,15 @@ entrinya, sehingga semua perubahan ikut tersimpan, diekspor, dan digabung saat
 impor. Nama pencatat diambil dari akun yang login; field nama manual di topbar
 telah dihapus. Untuk mengosongkan log, buka **Log-Update** lalu tekan **Reset Log**
 (hanya Admin/Super User) dan konfirmasi.
+
+### Update versi aplikasi
+
+e-MIRA dan GRC memeriksa `version.json` secara berkala dan saat tab difokuskan.
+Jika deployment baru terdeteksi, halaman dimuat ulang otomatis sehingga user
+tidak perlu refresh atau membersihkan cache setelah versi pertama yang memuat
+pemeriksaan ini. Tab lama yang belum memuat pemeriksaan tersebut tetap perlu
+satu kali reload. Detail build command ada di
+[DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md).
 
 ### Auto logout
 

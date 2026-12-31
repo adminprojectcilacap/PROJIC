@@ -1,0 +1,6 @@
+/apps/e-mira/index.html
+  Cache-Control: no-store, max-age=0
+/apps/tracking-perizinan-grc/index.html
+  Cache-Control: no-store, max-age=0
+/version.json
+  Cache-Control: no-store, max-age=0
