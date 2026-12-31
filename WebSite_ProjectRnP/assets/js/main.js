@@ -1,9 +1,11 @@
 (function () {
   "use strict";
 
-  // Parameter x=1 menjaga respons API BMKG tetap CORS-friendly di peramban.
-  var WEATHER_URL = "https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=33.01.22.1001&x=1";
-  var WEATHER_CACHE_KEY = "rp-cilacap-weather-v4";
+  // BMKG sekarang mengarahkan endpoint api.bmkg.go.id ke endpoint JSON www.
+  // Ambil langsung endpoint tersebut agar redirect tanpa header CORS tidak
+  // memblokir fetch di browser. Parameter x=1 dipertahankan seperti sebelumnya.
+  var WEATHER_URL = "https://www.bmkg.go.id/publik/cuaca/33.01.22.1001?x=1";
+  var WEATHER_CACHE_KEY = "rp-cilacap-weather-v5";
   var WEATHER_CACHE_TTL = 30 * 60 * 1000;
   var WEATHER_FETCH_TIMEOUT = 10000;
 
