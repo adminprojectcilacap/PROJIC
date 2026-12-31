@@ -442,6 +442,52 @@ body.grc-preview-open{overflow:hidden}
 .grc-log-actions .btn{background:#b23a3a;color:#fff}
 .grc-log-actions .btn:hover{background:#922d2d}
 
+/* ---------- Draft / Submit ---------- */
+.grc-draft-bar{position:fixed;left:0;right:0;bottom:0;z-index:180;background:#0b2a3f;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 22px;box-shadow:0 -8px 24px rgba(11,40,60,.22);border-top:2px solid var(--teal)}
+.grc-draft-bar[hidden]{display:none!important}
+.grc-draft-info{display:flex;align-items:center;gap:9px;font-size:12.5px;font-weight:700;min-width:0;flex-wrap:wrap}
+.grc-draft-dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:0 0 auto;box-shadow:0 0 0 3px rgba(184,106,30,.25)}
+.grc-draft-remote{font-size:11.5px;color:#ffdca8;font-weight:600}
+.grc-draft-remote[hidden]{display:none!important}
+.grc-draft-actions{display:flex;gap:8px;flex:0 0 auto}
+.grc-draft-actions .btn{background:var(--teal);color:#fff}
+.grc-draft-actions .btn:hover{background:#15566f}
+.grc-draft-actions .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.grc-draft-actions .btn.ghost:hover{background:rgba(255,255,255,.12)}
+body.grc-draft-active .wrap{padding-bottom:88px}
+body.grc-draft-active .toast{bottom:74px}
+.grc-submit-warning{padding:11px 13px;border-radius:9px;border:1px solid #efcf8f;background:#fff7e7;color:#6d4a12;font-size:12.5px;line-height:1.55;margin-bottom:13px}
+.grc-submit-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.grc-submit-meta>div{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--soft)}
+.grc-submit-label{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:4px}
+.grc-submit-value{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.5}
+.grc-submit-value span{font-size:11.5px;font-weight:600;color:var(--muted)}
+.grc-submit-conflict{padding:9px 11px;border-radius:8px;background:#fdf1f1;border:1px solid #f1c9c9;color:#9a3030;font-size:12px;line-height:1.5;margin-bottom:12px}
+.grc-submit-conflict[hidden]{display:none!important}
+.grc-submit-section-title{font-size:12px;font-weight:800;color:var(--navy);margin:4px 0 7px}
+.grc-submit-changes{list-style:none;margin:0 0 12px;padding:0;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:9px;background:#fff}
+.grc-submit-changes li{padding:8px 11px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--ink)}
+.grc-submit-changes li:last-child{border-bottom:none}
+.grc-submit-changes li:before{content:"•";color:var(--teal);font-weight:900;margin-right:7px}
+.grc-submit-danger{font-size:12px;line-height:1.55;color:#8c3b28;background:#fff3ef;border:1px solid #f1d0c4;border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.grc-submit-check{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff;font-size:12.5px;line-height:1.45;color:var(--navy);cursor:pointer;font-weight:700}
+.grc-submit-check input{width:17px;height:17px;accent-color:var(--teal);flex:0 0 auto;margin-top:1px}
+.grc-submit-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
+.grc-submit-yes{background:#b23a3a}
+.grc-submit-yes:hover{background:#922d2d}
+.grc-submit-yes:disabled{background:#d8b5b5;cursor:not-allowed;opacity:.8}
+/* ---------- Backup ---------- */
+.grc-backup-note{padding:10px 12px;border-radius:9px;background:var(--soft);border:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--muted);margin-bottom:13px}
+.grc-backup-list{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto}
+.grc-backup-item{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:10px;padding:11px 13px;background:#fff}
+.grc-backup-item .grc-backup-main{min-width:0}
+.grc-backup-time{font-size:12.5px;font-weight:800;color:var(--navy)}
+.grc-backup-meta{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:2px}
+.grc-backup-item .btn{flex:0 0 auto;background:#b23a3a}
+.grc-backup-item .btn:hover{background:#922d2d}
+.grc-backup-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--soft);border-radius:10px}
+@media(max-width:720px){.grc-submit-meta{grid-template-columns:1fr}.grc-draft-bar{padding:9px 12px;align-items:flex-start;flex-direction:column}.grc-draft-actions{width:100%;justify-content:flex-end}.grc-draft-actions .btn{font-size:11.5px;padding:7px 10px}.grc-backup-item{align-items:flex-start;flex-direction:column}.grc-backup-item .btn{width:100%}}
+
 </style>
 </head>
 <body class="grc-locked">
@@ -504,6 +550,7 @@ body.grc-preview-open{overflow:hidden}
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
     <button class="tbtn" onclick="resetAll()"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><span data-i18n="tb_reset">Reset</span></button>
     <button type="button" class="tbtn" id="grcLogBtn" onclick="openLogModal()">Log-Update</button>
+    <button type="button" class="tbtn" id="grcBackupBtn" onclick="openGrcBackupModal()" hidden>Backup</button>
   </div>
 </div>
 
@@ -583,9 +630,21 @@ body.grc-preview-open{overflow:hidden}
 
   <div class="footer">
     <span data-i18n="ft1">Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan &amp; SLA terkini sebelum eksekusi.</span><br>
-    <span data-i18n="ft2">Data tersimpan otomatis di cloud (Supabase). Gunakan Ekspor untuk berbagi/backup.</span>
+    <span data-i18n="ft2">Perubahan disimpan sebagai draft di cloud. Tekan tombol Submit Perubahan untuk menyimpan permanen. Gunakan Ekspor untuk berbagi.</span>
   </div>
 </div>
+<div class="grc-draft-bar no-print" id="grcDraftBar" hidden>
+  <div class="grc-draft-info">
+    <span class="grc-draft-dot"></span>
+    <span id="grcDraftStatus">Draft tersimpan di cloud</span>
+    <span class="grc-draft-remote" id="grcDraftRemote" hidden></span>
+  </div>
+  <div class="grc-draft-actions">
+    <button type="button" class="btn ghost" onclick="grcDiscardDraft()">Batalkan Perubahan</button>
+    <button type="button" class="btn" id="grcDraftSubmitBtn" onclick="openGrcSubmitConfirm()">Submit Perubahan</button>
+  </div>
+</div>
+
 <div class="modal" id="grcSettingsModal">
   <div class="mbox" style="max-width:470px">
     <div class="mhead">
@@ -632,6 +691,59 @@ body.grc-preview-open{overflow:hidden}
       <div class="grc-log-actions" id="grcLogActions" hidden>
         <button type="button" class="btn" id="grcResetLogBtn" onclick="resetLog()">Reset Log</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="grcSubmitConfirmModal" role="dialog" aria-modal="true" aria-labelledby="grcSubmitConfirmTitle">
+  <div class="mbox" style="max-width:660px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+      <h3 id="grcSubmitConfirmTitle">Konfirmasi Submit Perubahan</h3>
+      <span class="x" onclick="closeGrcSubmitConfirm()">&times;</span>
+    </div>
+    <div class="mbody">
+      <div class="grc-submit-warning">
+        Perubahan yang Anda buat akan menggantikan data cloud terakhir. User lain baru melihat perubahan setelah Anda menekan <b>YA, GANTI DATA</b>.
+      </div>
+      <div class="grc-submit-meta">
+        <div>
+          <div class="grc-submit-label">Data terakhir diubah oleh</div>
+          <div id="grcSubmitPrevious" class="grc-submit-value"></div>
+        </div>
+        <div>
+          <div class="grc-submit-label">Draft akan disubmit oleh</div>
+          <div id="grcSubmitCurrentUser" class="grc-submit-value"></div>
+        </div>
+      </div>
+      <div class="grc-submit-conflict" id="grcSubmitConflict" hidden></div>
+      <div class="grc-submit-section-title">Perubahan yang akan disimpan</div>
+      <ul class="grc-submit-changes" id="grcSubmitChanges"></ul>
+      <div class="grc-submit-danger">
+        <b>Perhatian:</b> data terakhir yang diubah oleh user sebelumnya akan tergantikan dengan data baru ini. Backup otomatis tetap disimpan oleh sistem.
+      </div>
+      <label class="grc-submit-check">
+        <input type="checkbox" id="grcSubmitUnderstand" onchange="syncGrcSubmitConfirm()">
+        <span>Saya memahami dan setuju bahwa data terakhir akan digantikan dengan data baru ini.</span>
+      </label>
+      <div class="grc-submit-actions">
+        <button type="button" class="btn ghost" id="grcSubmitNoBtn" onclick="closeGrcSubmitConfirm()">TIDAK, KEMBALI</button>
+        <button type="button" class="btn grc-submit-yes" id="grcSubmitYesBtn" onclick="grcSubmitDraft()" disabled>YA, GANTI DATA</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="grcBackupModal" role="dialog" aria-modal="true" aria-labelledby="grcBackupTitle">
+  <div class="mbox" style="max-width:860px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M19 12v7H5v-7H3v9h18v-9h-2zM13 3h-2v10l-3.5-3.5L6 11l6 6 6-6-1.5-1.5L13 13V3z"/></svg>
+      <h3 id="grcBackupTitle">Backup &amp; Restore</h3>
+      <span class="x" onclick="closeGrcBackupModal()">&times;</span>
+    </div>
+    <div class="mbody">
+      <div class="grc-backup-note">Sistem menyimpan otomatis <b>20 versi sebelumnya</b> di cloud. Restore hanya tersedia untuk Super User. Log-Update saat ini tidak di-rollback; aksi restore dicatat di log.</div>
+      <div id="grcBackupList" class="grc-backup-list"></div>
     </div>
   </div>
 </div>
@@ -846,7 +958,7 @@ const I18N = {
   b_markeks:"★ Tandai kandidat eksisting RU IV", b_clearsrc:"↺ Semua ke baru", b_openall:"Buka semua", b_closeall:"Tutup semua",
   m_title:"Berbagi Data — Multi-User", m_secA:"A. File Bersama Otomatis (Chrome / Edge)", m_connect:"Hubungkan ke file bersama", m_create:"Buat file bersama baru",
   m_secAfb:"A. File Bersama (browser ini)", m_secB:"B. Manual (semua browser) — Ekspor / Impor", m_close:"Tutup", lang_label:"Bahasa",
-  ft1:"Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan & SLA terkini sebelum eksekusi.", ft2:"Data tersimpan otomatis di cloud (Supabase). Gunakan Ekspor untuk berbagi/backup.",
+  ft1:"Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan & SLA terkini sebelum eksekusi.", ft2:"Perubahan disimpan sebagai draft di cloud. Tekan Submit Perubahan untuk menyimpan permanen. Gunakan Ekspor untuk berbagi.",
 
   // tab labels (juga di template, untuk refresh dinamis tak dipakai)
   // toast
@@ -943,16 +1055,16 @@ const I18N = {
   b_markeks:"★ Mark RU IV existing candidates", b_clearsrc:"↺ All to new", b_openall:"Expand all", b_closeall:"Collapse all",
   m_title:"Share Data — Multi-User", m_secA:"A. Automatic Shared File (Chrome / Edge)", m_connect:"Connect to shared file", m_create:"Create new shared file",
   m_secAfb:"A. Shared File (this browser)", m_secB:"B. Manual (all browsers) — Export / Import", m_close:"Close", lang_label:"Language",
-  ft1:"Internal working document · Indicative dates (BD Timeline) · Confirm current regulations & SLAs before execution.", ft2:"Data is saved automatically in the cloud (Supabase). Use Export to share/backup.",
+  ft1:"Internal working document · Indicative dates (BD Timeline) · Confirm current regulations & SLAs before execution.", ft2:"Changes are kept as a cloud draft. Press Submit Changes to commit them. Use Export to share.",
 
  }
 };
-function lang(){ return (S&&S.meta&&S.meta.lang)||"id"; }
+function lang(){ try { const v=localStorage.getItem("grc_ui_lang_v1"); if(v==="id"||v==="en") return v; } catch(e){} return (S&&S.meta&&S.meta.lang)||"id"; }
 function T(k){ const L=I18N[lang()]||I18N.id; return (k in L)? L[k] : (I18N.id[k]!==undefined? I18N.id[k] : k); }
 function tlang(id,en){ return lang()==="en"?en:id; }
 function grpName(g){ return T("grp_"+g); }
 function phaseName(i){ return T("ph"+i); }
-function setLang(l){ if(l!=="id"&&l!=="en") return; S.meta.lang=l; save(); applyI18n(); syncLangSeg(); refreshAll(); }
+function setLang(l){ if(l!=="id"&&l!=="en") return; S.meta.lang=l; try{ localStorage.setItem("grc_ui_lang_v1",l); }catch(e){} applyI18n(); syncLangSeg(); refreshAll(); }
 function syncLangSeg(){ const seg=document.getElementById("langSeg"); if(!seg) return; seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.lang===lang())); }
 function applyI18n(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{ const k=el.getAttribute("data-i18n"); const t=T(k); if(t) el.textContent=t; });
@@ -1090,9 +1202,18 @@ let grcCloudReady = false;
 let grcCloudSaving = false;
 let grcCloudDirty = false;
 let grcCloudSaveTimer = null;
+let grcCloudSavePromise = null;
 let grcCloudLastUpdated = 0;
 let grcCloudChannel = null;
 let grcCloudErrorShown = false;
+let grcBaseRevision = 0;
+let grcDraftDirty = false;
+let grcSubmitting = false;
+let grcRemoteUpdateAvailable = false;
+let grcPendingSubmitRevision = null;
+let grcPendingSubmitChanges = [];
+let grcPendingSubmitPrevious = null;
+
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw), d=seed(); Object.keys(d.permits).forEach(k=>{ if(!o.permits[k]) o.permits[k]=d.permits[k]; }); return o; } }catch(e){}
   return seed();
@@ -1113,19 +1234,17 @@ function seed(){
   });
   return st;
 }
-function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){ /* penyimpanan diblokir (mode privat/izin) — lanjut di memori saja */ } }
 function save(){
-  const before = auditBaseline;
-  S.meta.updated=new Date().toISOString();
-  recordSnapshot();
-  if (before) {
-    const changes = auditDiff(before);
-    if (changes.length) auditAppend(changes);
-  }
-  queueGrcCloudSave();
-  auditBaseline = auditSnapshot();
+  if (!grcCloudReady || !window.grcCurrentUser) return;
+  grcDraftDirty = true;
+  grcRemoteUpdateAvailable = false;
+  grcCloudDirty = true;
+  scheduleGrcCloudSave();
+  updateDraftUi();
 }
-
+function grcHasData(data){
+  return Boolean(data && data.permits && typeof data.permits === 'object' && Object.keys(data.permits).length > 0);
+}
 function grcComparableState(state){
   const out={meta:{jettyMode:(state.meta&&state.meta.jettyMode)||'laut',product:(state.meta&&state.meta.product)||'both'},permits:{}};
   PERMITS.forEach(p=>{
@@ -1169,61 +1288,66 @@ function grcPublicSummary(){
       }))
   };
 }
-function queueGrcCloudSave(delay = 700){
-  const client=window.grcCloudClient;
-  if(!client || !window.grcCurrentUser || !grcCloudReady) return;
-  grcCloudDirty = true;
+function scheduleGrcCloudSave(delay = 700){
+  if (grcSubmitting) return;
   window.clearTimeout(grcCloudSaveTimer);
   grcCloudSaveTimer = window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, delay);
 }
+function queueGrcCloudSave(delay = 700){
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser || !grcCloudReady || grcSubmitting) return;
+  grcCloudDirty = true;
+  scheduleGrcCloudSave(delay);
+}
 async function grcCloudFlush(){
   const client=window.grcCloudClient;
-  if(!client || !window.grcCurrentUser || !grcCloudReady) return false;
+  if(!client || !window.grcCurrentUser || !grcCloudReady || grcSubmitting) return false;
   if(grcCloudSaving){ grcCloudDirty=true; return false; }
   if(!grcCloudDirty) return true;
   grcCloudSaving=true;
   grcCloudDirty=false;
-  try {
-    const { data, error } = await client
-      .from('grc_state')
-      .upsert({
-        id: GRC_CLOUD_ROW_ID,
-        data: S,
-        public_summary: grcPublicSummary(),
-        updated_by: window.grcCurrentUser.id
-      }, { onConflict: 'id' })
-      .select('updated_at')
-      .maybeSingle();
-    if (error) throw error;
-    if (data?.updated_at) grcCloudLastUpdated = Date.parse(data.updated_at);
-    grcCloudErrorShown=false;
-    try { window.localStorage.removeItem(KEY); } catch (error) { /* abaikan */ }
-    return true;
-  } catch (error) {
-    grcCloudDirty=true;
-    console.error('GRC: data cloud gagal disimpan.', error);
-    if(!grcCloudErrorShown){
-      grcCloudErrorShown=true;
-      toast('Sinkronisasi cloud gagal. Perubahan akan dicoba lagi.');
+  const request=(async()=>{
+    try {
+      const { error } = await client
+        .from('grc_drafts')
+        .upsert({
+          user_id: window.grcCurrentUser.id,
+          data: S,
+          base_revision: grcBaseRevision
+        }, { onConflict: 'user_id' });
+      if(error) throw error;
+      grcCloudErrorShown=false;
+      return true;
+    } catch(error) {
+      grcCloudDirty=true;
+      console.error('GRC: draft cloud gagal disimpan.', error);
+      if(!grcCloudErrorShown){
+        grcCloudErrorShown=true;
+        toast('Draft gagal disimpan ke cloud. Perubahan akan dicoba lagi.');
+      }
+      if(!grcCloudSaveTimer) scheduleGrcCloudSave(1200);
+      return false;
+    } finally {
+      grcCloudSaving=false;
+      if(grcCloudDirty && !grcCloudSaveTimer && !grcSubmitting) scheduleGrcCloudSave(700);
+      updateDraftUi();
     }
-    window.clearTimeout(grcCloudSaveTimer);
-    grcCloudSaveTimer=window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, 4000);
-    return false;
-  } finally {
-    grcCloudSaving=false;
-    if(grcCloudDirty && !grcCloudSaveTimer){
-      grcCloudSaveTimer=window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, 700);
-    }
-  }
+  })();
+  grcCloudSavePromise=request;
+  const result=await request;
+  if(grcCloudSavePromise===request) grcCloudSavePromise=null;
+  return result;
 }
 function stampGrcReporter(){
   if (window.grcCurrentUser?.name) S.meta.reporter = window.grcCurrentUser.name;
 }
-function applyGrcCloudState(data){
+function applyGrcCloudState(data, revision){
   S=ensureShape(data);
   stampGrcReporter();
+  if (revision != null) grcBaseRevision=Number(revision)||0;
   auditBaseline=auditSnapshot();
   refreshAll();
+  updateDraftUi();
 }
 function subscribeGrcCloudState(){
   const client=window.grcCloudClient;
@@ -1233,12 +1357,19 @@ function subscribeGrcCloudState(){
     .on('postgres_changes',{event:'*',schema:'public',table:'grc_state',filter:'id=eq.main'},(payload)=>{
       const row=payload?.new;
       if(!row?.data) return;
+      const revision=Number(row.revision)||0;
       const stamp=row.updated_at?Date.parse(row.updated_at):0;
       if(stamp && stamp <= grcCloudLastUpdated) return;
-      if(grcCloudSaving || grcCloudDirty) return;
-      if(JSON.stringify(row.data) === JSON.stringify(S)){ if(stamp) grcCloudLastUpdated=stamp; return; }
-      grcCloudLastUpdated=stamp||Date.now();
-      applyGrcCloudState(row.data);
+      if(grcSubmitting) return;
+      if(grcDraftDirty){
+        grcRemoteUpdateAvailable=true;
+        if(stamp) grcCloudLastUpdated=stamp;
+        updateDraftUi();
+        return;
+      }
+      if(stamp) grcCloudLastUpdated=stamp;
+      if(JSON.stringify(row.data) === JSON.stringify(S)){ grcBaseRevision=revision; return; }
+      applyGrcCloudState(row.data, revision);
       toast('Data diperbarui dari cloud.');
     })
     .subscribe();
@@ -1253,47 +1384,344 @@ function stopGrcCloudData(){
   grcCloudReady=false;
   grcCloudDirty=false;
   grcCloudSaving=false;
+  grcDraftDirty=false;
+  grcSubmitting=false;
+  grcRemoteUpdateAvailable=false;
+  updateDraftUi();
+}
+async function grcFetchLatestCommitted(){
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser) throw new Error('Supabase client belum siap.');
+  const { data, error } = await client
+    .from('grc_state')
+    .select('data, revision, updated_at, updated_by_name')
+    .eq('id', GRC_CLOUD_ROW_ID)
+    .maybeSingle();
+  if(error) throw error;
+  if(!data) throw new Error('Data cloud GRC belum tersedia.');
+  return data;
+}
+async function grcRefreshCommittedState(){
+  const latest=await grcFetchLatestCommitted();
+  S=grcHasData(latest.data)?ensureShape(latest.data):seed();
+  stampGrcReporter();
+  grcBaseRevision=Number(latest.revision)||0;
+  grcCloudLastUpdated=latest.updated_at?Date.parse(latest.updated_at):Date.now();
+  auditBaseline=auditSnapshot();
+  grcDraftDirty=false;
+  grcCloudDirty=false;
+  grcSubmitting=false;
+  grcRemoteUpdateAvailable=false;
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer=null;
+  refreshAll();
+  updateDraftUi();
+  return latest;
 }
 async function grcLoadCloudState(){
   const client=window.grcCloudClient;
   if(!client || !window.grcCurrentUser) throw new Error('Supabase client belum siap.');
-  const { data:row, error } = await client
+
+  const { data:stateRow, error } = await client
     .from('grc_state')
-    .select('data, updated_at')
+    .select('data, revision, updated_at, updated_by_name')
     .eq('id', GRC_CLOUD_ROW_ID)
     .maybeSingle();
   if(error) throw error;
-  const hasCloud = row?.data && row.data.permits && typeof row.data.permits === 'object' && Object.keys(row.data.permits).length > 0;
-  if(hasCloud){
-    S=ensureShape(row.data);
-    stampGrcReporter();
+
+  const { data:draftRow, error:draftError } = await client
+    .from('grc_drafts')
+    .select('data, base_revision')
+    .eq('user_id', window.grcCurrentUser.id)
+    .maybeSingle();
+  if(draftError) throw draftError;
+
+  const hasCommitted = Boolean(stateRow && grcHasData(stateRow.data));
+  const hasDraft = Boolean(draftRow && draftRow.data);
+  grcCloudLastUpdated=stateRow?.updated_at?Date.parse(stateRow.updated_at):Date.now();
+  grcCloudReady=true;
+  grcSubmitting=false;
+  grcRemoteUpdateAvailable=false;
+
+  if(hasDraft){
+    S=ensureShape(draftRow.data);
+    grcBaseRevision=Number(draftRow.base_revision)||0;
+    grcDraftDirty=true;
+    grcCloudDirty=false;
+    auditBaseline=auditSnapshot(hasCommitted?stateRow.data:seed());
+  } else if(hasCommitted){
+    S=ensureShape(stateRow.data);
+    grcBaseRevision=Number(stateRow.revision)||0;
+    grcDraftDirty=false;
+    grcCloudDirty=false;
     auditBaseline=auditSnapshot();
-    grcCloudLastUpdated=row.updated_at?Date.parse(row.updated_at):Date.now();
-    grcCloudReady=true;
-    try { window.localStorage.removeItem(KEY); } catch(error) { /* abaikan */ }
-    subscribeGrcCloudState();
-    refreshAll();
-    return;
+  } else {
+    grcBaseRevision=0;
+    if(grcHasMeaningfulChanges()){
+      S=ensureShape(S);
+      grcDraftDirty=true;
+      grcCloudDirty=true;
+    } else {
+      S=seed();
+      grcDraftDirty=false;
+      grcCloudDirty=false;
+    }
+    auditBaseline=auditSnapshot(seed());
   }
 
-  S=ensureShape(S);
   stampGrcReporter();
-  auditBaseline=auditSnapshot();
-  grcCloudReady=true;
   subscribeGrcCloudState();
-  if(grcHasMeaningfulChanges()){
-    grcCloudDirty=true;
+
+  if(grcCloudDirty && !hasDraft){
     const saved=await grcCloudFlush();
-    if(!saved) throw new Error('Data GRC belum dapat disimpan ke cloud.');
+    if(!saved) throw new Error('Draft GRC belum dapat disimpan ke cloud.');
   }
+
   try { window.localStorage.removeItem(KEY); } catch(error) { /* abaikan */ }
   refreshAll();
+  updateDraftUi();
 }
 window.grcLoadCloudState = grcLoadCloudState;
 window.grcStopCloudData = stopGrcCloudData;
 window.grcFlushCloudData = async function(){
-  if(grcCloudDirty && window.grcCloudClient && window.grcCurrentUser) await grcCloudFlush();
+  if(grcCloudSavePromise){ try { await grcCloudSavePromise; } catch(error) { /* abaikan */ } }
+  if(grcCloudDirty && !grcSubmitting && window.grcCloudClient && window.grcCurrentUser) await grcCloudFlush();
 };
+
+async function openGrcSubmitConfirm(){
+  if(grcSubmitting) return;
+  let latest;
+  try { latest=await grcFetchLatestCommitted(); }
+  catch(error){ console.error('GRC: data terbaru gagal dibaca.', error); toast('Data cloud terbaru tidak dapat dibaca.'); return; }
+  const before=grcHasData(latest.data)?latest.data:seed();
+  const changes=auditDiff(before, S);
+  if(!changes.length){ toast('Tidak ada perubahan data untuk disubmit.'); return; }
+  grcPendingSubmitRevision=Number(latest.revision)||0;
+  grcPendingSubmitChanges=changes;
+  grcPendingSubmitPrevious=latest;
+  const prevName=latest.updated_by_name || (grcHasData(latest.data)?'Sistem':'Belum ada data cloud');
+  const prevTime=latest.updated_at?logDateTime(latest.updated_at):'-';
+  const prevEl=document.getElementById('grcSubmitPrevious');
+  if(prevEl) prevEl.innerHTML='<b>'+esc(prevName)+'</b><br><span>'+esc(prevTime)+'</span>';
+  const userEl=document.getElementById('grcSubmitCurrentUser');
+  if(userEl) userEl.textContent=(window.grcCurrentUser?.name||window.grcCurrentUser?.username||'-')+' · '+logDateTime(new Date().toISOString());
+  const conflictEl=document.getElementById('grcSubmitConflict');
+  if(conflictEl){
+    const conflict=(Number(latest.revision)||0)!==Number(grcBaseRevision||0);
+    conflictEl.hidden=!conflict;
+    conflictEl.textContent=conflict?'Data cloud sudah berubah sejak draft Anda dimuat. Konfirmasi ini akan menggantikan data terbaru tersebut.':'';
+  }
+  const list=document.getElementById('grcSubmitChanges');
+  if(list) list.innerHTML=changes.map(c=>'<li>'+esc(c)+'</li>').join('');
+  const checkbox=document.getElementById('grcSubmitUnderstand');
+  if(checkbox) checkbox.checked=false;
+  syncGrcSubmitConfirm();
+  document.getElementById('grcSubmitConfirmModal')?.classList.add('show');
+}
+function closeGrcSubmitConfirm(){
+  document.getElementById('grcSubmitConfirmModal')?.classList.remove('show');
+  grcPendingSubmitRevision=null;
+  grcPendingSubmitChanges=[];
+  grcPendingSubmitPrevious=null;
+}
+function syncGrcSubmitConfirm(){
+  const checkbox=document.getElementById('grcSubmitUnderstand');
+  const yes=document.getElementById('grcSubmitYesBtn');
+  if(yes) yes.disabled=!(checkbox?.checked) || grcSubmitting;
+}
+async function grcSubmitDraft(){
+  if(grcSubmitting) return;
+  const checkbox=document.getElementById('grcSubmitUnderstand');
+  if(!checkbox?.checked) return;
+  if(grcPendingSubmitRevision==null){ toast('Buka konfirmasi submit terlebih dahulu.'); return; }
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser){ toast('Supabase belum siap.'); return; }
+  grcSubmitting=true;
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer=null;
+  const yes=document.getElementById('grcSubmitYesBtn');
+  if(yes) yes.disabled=true;
+  if(grcCloudSavePromise){ try { await grcCloudSavePromise; } catch(error) { /* abaikan */ } }
+  const expectedRevision=grcPendingSubmitRevision;
+  const changes=grcPendingSubmitChanges.slice();
+  recordSnapshot();
+  try {
+    const { data:result, error } = await client.rpc('grc_submit_draft', {
+      p_data: S,
+      p_public_summary: grcPublicSummary(),
+      p_expected_revision: expectedRevision,
+      p_changes: changes
+    });
+    if(error) throw error;
+    if(!result || !result.data) throw new Error('Respons submit tidak lengkap.');
+    S=ensureShape(result.data);
+    stampGrcReporter();
+    grcBaseRevision=Number(result.revision)||0;
+    grcCloudLastUpdated=result.updated_at?Date.parse(result.updated_at):Date.now();
+    auditBaseline=auditSnapshot();
+    grcDraftDirty=false;
+    grcCloudDirty=false;
+    grcRemoteUpdateAvailable=false;
+    grcSubmitting=false;
+    window.clearTimeout(grcCloudSaveTimer);
+    grcCloudSaveTimer=null;
+    try { window.localStorage.removeItem(KEY); } catch(error) { /* abaikan */ }
+    closeGrcSubmitConfirm();
+    refreshAll();
+    updateDraftUi();
+    toast('Perubahan berhasil disubmit.');
+  } catch(error) {
+    grcSubmitting=false;
+    const message=String(error?.message||error||'');
+    console.error('GRC: submit draft gagal.', error);
+    if(/revision_conflict/i.test(message)){
+      toast('Data cloud berubah. Konfirmasi diperbarui.');
+      closeGrcSubmitConfirm();
+      if(grcCloudDirty && !grcCloudSaveTimer) scheduleGrcCloudSave();
+      window.setTimeout(()=>{ openGrcSubmitConfirm(); }, 80);
+    } else {
+      toast('Submit gagal. Draft Anda tetap tersimpan.');
+      if(grcCloudDirty && !grcCloudSaveTimer) scheduleGrcCloudSave();
+      syncGrcSubmitConfirm();
+    }
+  }
+}
+async function grcDiscardDraft(){
+  if(grcSubmitting) return;
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser) return;
+  if(!confirm('Batalkan semua perubahan draft Anda? Draft di cloud akan dihapus.')) return;
+  grcSubmitting=true;
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer=null;
+  if(grcCloudSavePromise){ try { await grcCloudSavePromise; } catch(error) { /* abaikan */ } }
+  try {
+    const { error } = await client.from('grc_drafts').delete().eq('user_id', window.grcCurrentUser.id);
+    if(error) throw error;
+    await grcRefreshCommittedState();
+    closeGrcSubmitConfirm();
+    toast('Perubahan dibatalkan. Data cloud terakhir dimuat ulang.');
+  } catch(error) {
+    console.error('GRC: draft gagal dibatalkan.', error);
+    grcSubmitting=false;
+    updateDraftUi();
+    toast('Draft gagal dibatalkan. Coba lagi.');
+  }
+}
+function updateDraftUi(){
+  const bar=document.getElementById('grcDraftBar');
+  if(!bar) return;
+  const active=Boolean(window.grcCurrentUser && grcDraftDirty);
+  bar.hidden=!active;
+  document.body.classList.toggle('grc-draft-active', active);
+  window.grcHasUnsavedChanges=active;
+  if(!active) return;
+  const status=document.getElementById('grcDraftStatus');
+  if(status){
+    status.textContent = grcCloudErrorShown
+      ? 'Draft belum tersimpan ke cloud; mencoba lagi...'
+      : (grcCloudSaving || grcCloudDirty)
+        ? 'Menyimpan draft ke cloud...'
+        : 'Draft tersimpan di cloud';
+  }
+  const remote=document.getElementById('grcDraftRemote');
+  if(remote){
+    remote.hidden=!grcRemoteUpdateAvailable;
+    remote.textContent=grcRemoteUpdateAvailable?'Data cloud sudah diperbarui user lain. Submit akan menggantikan data terbaru.':'';
+  }
+}
+
+async function openGrcBackupModal(){
+  const actor=window.grcCurrentUser;
+  if(!actor || actor.role!=='superuser'){
+    toast('Backup & Restore hanya untuk Super User.');
+    return;
+  }
+  const modal=document.getElementById('grcBackupModal');
+  const list=document.getElementById('grcBackupList');
+  if(!modal || !list) return;
+  modal.classList.add('show');
+  list.innerHTML='<div class="grc-backup-empty">Memuat backup...</div>';
+  try {
+    const { data, error } = await window.grcCloudClient
+      .from('grc_backups')
+      .select('id, created_at, previous_updated_at, previous_updated_by_name, previous_revision')
+      .order('created_at',{ascending:false})
+      .limit(20);
+    if(error) throw error;
+    if(!data || !data.length){
+      list.innerHTML='<div class="grc-backup-empty">Belum ada backup. Backup dibuat otomatis setiap kali Submit berhasil.</div>';
+      return;
+    }
+    list.innerHTML=data.map(item=>{
+      const who=item.previous_updated_by_name || 'Sistem';
+      const snapshotAt=item.previous_updated_at || item.created_at;
+      return '<div class="grc-backup-item">'+
+        '<div class="grc-backup-main">'+
+          '<div class="grc-backup-time">Data versi '+esc(logDateTime(snapshotAt))+'</div>'+
+          '<div class="grc-backup-meta">Terakhir diubah oleh <b>'+esc(who)+'</b> · revision '+esc(String(item.previous_revision||0))+' · backup dibuat '+esc(logDateTime(item.created_at))+'</div>'+
+        '</div>'+
+        '<button type="button" class="btn" onclick="restoreGrcBackup('+Number(item.id)+')">Restore</button>'+
+      '</div>';
+    }).join('');
+  } catch(error) {
+    console.error('GRC: backup gagal dimuat.', error);
+    list.innerHTML='<div class="grc-backup-empty">Backup tidak dapat dimuat. Pastikan SQL grc-cloud.sql sudah dijalankan.</div>';
+  }
+}
+function closeGrcBackupModal(){
+  document.getElementById('grcBackupModal')?.classList.remove('show');
+}
+async function restoreGrcBackup(backupId){
+  const actor=window.grcCurrentUser;
+  if(!actor || actor.role!=='superuser'){
+    toast('Restore hanya untuk Super User.');
+    return;
+  }
+  if(!confirm('Restore backup ini?\n\nData cloud saat ini akan dibackup lebih dulu, lalu digantikan dengan data backup. Draft Anda yang belum disubmit akan dibatalkan. Log-Update tidak di-rollback.')) return;
+  const client=window.grcCloudClient;
+  if(!client){ toast('Supabase belum siap.'); return; }
+  grcSubmitting=true;
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer=null;
+  if(grcCloudSavePromise){ try { await grcCloudSavePromise; } catch(error) { /* abaikan */ } }
+  try {
+    const { data:result, error } = await client.rpc('grc_restore_backup', { p_backup_id: backupId });
+    if(error) throw error;
+    if(!result || !result.data) throw new Error('Respons restore tidak lengkap.');
+    S=ensureShape(result.data);
+    stampGrcReporter();
+    grcBaseRevision=Number(result.revision)||0;
+    grcCloudLastUpdated=result.updated_at?Date.parse(result.updated_at):Date.now();
+    auditBaseline=auditSnapshot();
+    grcDraftDirty=false;
+    grcCloudDirty=false;
+    grcRemoteUpdateAvailable=false;
+    grcSubmitting=false;
+    window.clearTimeout(grcCloudSaveTimer);
+    grcCloudSaveTimer=null;
+    closeGrcBackupModal();
+    closeGrcSubmitConfirm();
+    refreshAll();
+    updateDraftUi();
+    toast('Backup berhasil direstore.');
+  } catch(error) {
+    grcSubmitting=false;
+    console.error('GRC: restore backup gagal.', error);
+    if(grcCloudDirty && !grcCloudSaveTimer) scheduleGrcCloudSave();
+    updateDraftUi();
+    toast('Restore gagal. Data saat ini tidak diubah.');
+  }
+}
+
+window.openGrcSubmitConfirm = openGrcSubmitConfirm;
+window.closeGrcSubmitConfirm = closeGrcSubmitConfirm;
+window.syncGrcSubmitConfirm = syncGrcSubmitConfirm;
+window.grcSubmitDraft = grcSubmitDraft;
+window.grcDiscardDraft = grcDiscardDraft;
+window.openGrcBackupModal = openGrcBackupModal;
+window.closeGrcBackupModal = closeGrcBackupModal;
+window.restoreGrcBackup = restoreGrcBackup;
 
 // ====================== AUDIT LOG ======================
 function auditActor(){
@@ -1303,11 +1731,12 @@ function auditActor(){
   }
   return { user: S.meta.reporter || "Tanpa nama", username: "", role: "" };
 }
-function auditSnapshot(){
-  if (!S) return null;
+function auditSnapshot(state){
+  const source = state || S;
+  if (!source) return null;
   return JSON.parse(JSON.stringify({
-    meta: { jettyMode: (S.meta && S.meta.jettyMode) || "laut", product: (S.meta && S.meta.product) || "both" },
-    permits: S.permits || {}
+    meta: { jettyMode: (source.meta && source.meta.jettyMode) || "laut", product: (source.meta && source.meta.product) || "both" },
+    permits: source.permits || {}
   }));
 }
 function auditAppend(changes){
@@ -1323,11 +1752,12 @@ function auditAppend(changes){
     changes: changes.slice()
   });
 }
-function auditDiff(before){
+function auditDiff(before, after){
   const out = [];
   if (!before) return out;
+  const target = after || S;
   const bmeta = before.meta || {};
-  const cmeta = S.meta || {};
+  const cmeta = (target && target.meta) || {};
   const jettyLabel = { laut: "Jetty Laut", sungai: "Jetty Sungai" };
   const productLabelLog = { both: "Belum diputuskan", bbn: "BBN", bbm: "BBM/Migas" };
   if ((bmeta.jettyMode || "laut") !== (cmeta.jettyMode || "laut")) {
@@ -1340,7 +1770,7 @@ function auditDiff(before){
   const sourceLabel = { baru: "Izin baru", eksisting: "Kandidat eksisting RU IV", adendum: "Adendum" };
   const fuStatus = { open: "terbuka", done: "selesai" };
   const beforePermits = before.permits || {};
-  const afterPermits = S.permits || {};
+  const afterPermits = (target && target.permits) || {};
   const ids = Array.from(new Set(Object.keys(beforePermits).concat(Object.keys(afterPermits))));
   ids.sort((a,b) => (ORDER[a] || 999) - (ORDER[b] || 999));
   ids.forEach(id => {
@@ -1462,17 +1892,42 @@ function openLogModal(){
 function closeLogModal(){
   document.getElementById("grcLogModal")?.classList.remove("show");
 }
-function resetLog(){
+async function resetLog(){
   const actor = window.grcCurrentUser;
   if (!actor || !["admin", "superuser"].includes(actor.role)) {
     toast("Hanya Admin dan Super User yang dapat mereset log.");
     return;
   }
   if (!confirm("Hapus SEMUA log perubahan? Tindakan ini tidak dapat dibatalkan.")) return;
-  S.log = [];
-  save();
-  openLogModal();
-  toast("Log berhasil direset.");
+  const client=window.grcCloudClient;
+  if(!client){ toast("Supabase belum siap."); return; }
+  try {
+    const { data:result, error } = await client.rpc('grc_clear_log');
+    if(error) throw error;
+    if(result?.data){
+      if(grcDraftDirty){
+        // Draft tetap dipertahankan; hanya log yang direset.
+        S.log=[];
+        grcCloudLastUpdated=result.updated_at?Date.parse(result.updated_at):Date.now();
+        grcCloudDirty=true;
+        scheduleGrcCloudSave();
+        updateDraftUi();
+      } else {
+        S=ensureShape(result.data);
+        stampGrcReporter();
+        grcBaseRevision=Number(result.revision)||0;
+        grcCloudLastUpdated=result.updated_at?Date.parse(result.updated_at):Date.now();
+        auditBaseline=auditSnapshot();
+        refreshAll();
+        updateDraftUi();
+      }
+    }
+    openLogModal();
+    toast("Log berhasil direset.");
+  } catch(error) {
+    console.error('GRC: reset log gagal.', error);
+    toast("Log gagal direset. Coba lagi.");
+  }
 }
 function P(id){ return S.permits[id]; }
 function meta(id){ return EP(id); }
@@ -1738,7 +2193,7 @@ function addFU(id){
 }
 function toggleFU(id,i){ const f=P(id).followups[i]; f.status=f.status==="done"?"open":"done"; stampPermit(id); save(); renderTrack(); }
 function delFU(id,i){ P(id).followups.splice(i,1); stampPermit(id); save(); renderTrack(); }
-function setReporter(v){ S.meta.reporter=v; save(); }
+function setReporter(v){ S.meta.reporter=v; }
 function setJetty(mode){
   if(mode!=="laut"&&mode!=="sungai") return;
   S.meta.jettyMode=mode; ensureShape(S); save();
@@ -2433,7 +2888,7 @@ function importJSON(e){
   const r=new FileReader(); r.onload=()=>{ try{ applyIncoming(JSON.parse(r.result), true); }catch(err){ toast(tlang("File tidak valid","Invalid file")); } };
   r.readAsText(f); e.target.value="";
 }
-function resetAll(){ if(confirm(tlang("Reset semua progress & tindak lanjut ke kondisi awal?","Reset all progress & follow-ups to initial state?"))){ const oldLog = Array.isArray(S.log) ? S.log : []; const oldReporter = S.meta.reporter || ""; S=seed(); S.log=oldLog; S.meta.reporter=oldReporter; auditBaseline=auditSnapshot(); auditAppend(["Reset semua progress, checklist, dan tindak lanjut ke kondisi awal."]); save(); refreshAll(); toast(tlang("Direset","Reset done")); } }
+function resetAll(){ if(confirm(tlang("Reset semua progress & tindak lanjut ke kondisi awal?","Reset all progress & follow-ups to initial state?"))){ const oldLog = Array.isArray(S.log) ? S.log : []; const oldReporter = S.meta.reporter || ""; S=seed(); S.log=oldLog; S.meta.reporter=oldReporter; save(); refreshAll(); toast(tlang("Direset","Reset done")); } }
 
 // ====================== FILE SYSTEM ACCESS (shared file) ======================
 let fileHandle=null;
@@ -2891,11 +3346,16 @@ renderTrack();
     if (gate) gate.hidden = false;
     if (userBox) userBox.hidden = true;
     if (settingsBtn) settingsBtn.hidden = true;
+    const backupBtn=document.getElementById('grcBackupBtn');
+    if (backupBtn) backupBtn.hidden = true;
     settingsModal?.classList.remove('show');
     document.getElementById('grcLogModal')?.classList.remove('show');
+    closeGrcSubmitConfirm?.();
+    closeGrcBackupModal?.();
     closeDashboardPreview();
     document.getElementById('grcIdleModal')?.classList.remove('show');
     window.grcCurrentUser = null;
+    updateDraftUi();
     showAlert(message || '');
     window.setTimeout(() => usernameInput?.focus(), 80);
   }
@@ -2932,6 +3392,9 @@ renderTrack();
       settingsBtn.textContent = canManage ? 'Pengaturan User' : 'Ubah Password';
     }
     if (settingsTitle) settingsTitle.textContent = canManage ? 'Pengaturan User' : 'Pengaturan Akun';
+    const backupBtn=document.getElementById('grcBackupBtn');
+    if (backupBtn) backupBtn.hidden = profile.role !== 'superuser';
+    if (profile.role !== 'superuser') closeGrcBackupModal?.();
     if (manageSection) manageSection.hidden = !canOpenManagement;
     if (manageUnavailable) manageUnavailable.hidden = !(canManage && profile.access_emira === false);
     if (typeof setReporter === 'function') setReporter(profile.name || profile.username || '');
@@ -2946,7 +3409,7 @@ renderTrack();
         await window.grcLoadCloudState();
       } catch (error) {
         console.error('GRC: data cloud tidak dapat dimuat.', error);
-        showGate('Data GRC cloud belum dapat dimuat. Pastikan supabase/grc-cloud.sql sudah dijalankan dan koneksi tersedia.');
+        showGate('Data GRC cloud belum dapat dimuat. Pastikan supabase/grc-cloud.sql versi terbaru sudah dijalankan dan koneksi tersedia.');
         return;
       }
     }
@@ -3140,6 +3603,8 @@ renderTrack();
     try { await authClient?.auth.signOut(); } catch (error) { console.warn('GRC: logout gagal.', error); }
     authUser = null;
     if (userBox) userBox.hidden = true;
+    closeGrcSubmitConfirm?.();
+    closeGrcBackupModal?.();
     showGate(reason);
   };
 
@@ -3203,6 +3668,7 @@ renderTrack();
 
   async function checkForAppUpdate() {
     if (checking || document.hidden) return;
+    if (window.grcHasUnsavedChanges) return;
     if (document.querySelector('.modal-backdrop.open, .modal.show')) return;
     checking = true;
     try {
