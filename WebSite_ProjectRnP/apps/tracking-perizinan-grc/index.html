@@ -386,6 +386,12 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
 .grc-auth-alert[hidden]{display:none}
 .grc-auth-note{margin-top:18px;font-size:11.5px;color:var(--muted);line-height:1.5;text-align:center}
 .grc-auth-note a{color:var(--teal);font-weight:700;text-decoration:none}
+.grc-auth-preview{margin-top:16px;text-align:center}
+.grc-auth-preview-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:100%;height:40px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:.15s}
+.grc-auth-preview-btn:hover{background:var(--soft2);border-color:var(--teal)}
+.grc-auth-preview-btn svg{width:15px;height:15px;fill:currentColor}
+.grc-auth-preview-hint{margin-top:6px;color:var(--muted);font-size:11px}
+body.grc-locked.grc-guest-preview #grcDashboardPreviewModal{visibility:visible;z-index:6000}
 .grc-user-chip{display:inline-flex;align-items:center;gap:7px;padding:0 2px 0 12px;border:1px solid rgba(255,255,255,.22);border-radius:9px;background:rgba(255,255,255,.10);color:#fff;font-size:12px;font-weight:600;max-width:250px}
 .grc-user-chip[hidden]{display:none!important}
 .grc-user-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -455,6 +461,13 @@ body.grc-preview-open{overflow:hidden}
       <div class="grc-auth-alert" id="grcAuthAlert" role="alert" hidden></div>
       <button type="submit" class="grc-auth-submit" id="grcAuthSubmit">Masuk</button>
     </form>
+    <div class="grc-auth-preview">
+      <button type="button" class="grc-auth-preview-btn" id="grcGuestPreviewBtn" onclick="openDashboardPreview()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Preview Dashboard</span>
+      </button>
+      <div class="grc-auth-preview-hint">Lihat status terakhir tanpa login</div>
+    </div>
     <div class="grc-auth-note">
       Belum punya akun? Hubungi Admin.<br>
       Lupa password? Hubungi Admin.<br>
@@ -491,10 +504,6 @@ body.grc-preview-open{overflow:hidden}
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
     <button class="tbtn" onclick="resetAll()"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><span data-i18n="tb_reset">Reset</span></button>
     <button type="button" class="tbtn" id="grcLogBtn" onclick="openLogModal()">Log-Update</button>
-    <button type="button" class="tbtn" id="grcDashboardPreviewBtn" onclick="openDashboardPreview()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-      <span>Preview Dashboard</span>
-    </button>
   </div>
 </div>
 
@@ -1833,6 +1842,7 @@ function dashboardPreviewHtml(){
     </div>
   </div>
 
+  ${!window.grcCurrentUser ? `<div class="grc-preview-note"><b>${tlang('Preview tanpa login','Guest preview')}</b> — ${tlang('Status ini berasal dari data terakhir yang tersimpan di browser ini. Data tidak diambil ulang dari server.','This status comes from the last data saved in this browser. It is not fetched from the server.')}</div>` : ''}
   <div class="grc-preview-note"><b>${tlang('Mode preview','Preview mode')}</b> — ${tlang('Hanya nama izin, status, dan persentase yang ditampilkan. Checklist, tindak lanjut, dan tombol pengubahan tidak tersedia di preview ini.','Only permit names, status, and percentages are shown. Checklists, follow-ups, and editing controls are not available in this preview.')}</div>
   <div style="text-align:right;margin-top:12px">
     <button type="button" class="btn ghost" onclick="closeDashboardPreview()">${tlang('Tutup Preview','Close Preview')}</button>
@@ -1845,13 +1855,15 @@ function renderDashboardPreview(){
 }
 
 function setDashboardPreviewInert(inert){
-  document.querySelectorAll('body > .topbar, body > .tabs, body > .wrap, body > .footer').forEach((element) => {
+  document.querySelectorAll('body > .topbar, body > .tabs, body > .wrap, body > .footer, #grcAuthGate').forEach((element) => {
     element.inert = Boolean(inert);
   });
 }
 
 function openDashboardPreview(){
   renderDashboardPreview();
+  const fromLogin = document.body.classList.contains('grc-locked');
+  document.body.classList.toggle('grc-guest-preview', fromLogin);
   document.getElementById('grcDashboardPreviewModal')?.classList.add('show');
   document.body.classList.add('grc-preview-open');
   setDashboardPreviewInert(true);
@@ -1860,6 +1872,7 @@ function openDashboardPreview(){
 function closeDashboardPreview(){
   document.getElementById('grcDashboardPreviewModal')?.classList.remove('show');
   document.body.classList.remove('grc-preview-open');
+  document.body.classList.remove('grc-guest-preview');
   setDashboardPreviewInert(false);
 }
 
