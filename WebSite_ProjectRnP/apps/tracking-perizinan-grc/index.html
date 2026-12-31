@@ -2901,5 +2901,49 @@ renderTrack();
   })();
 })();
 </script>
+
+<script>
+(function () {
+  const VERSION_URL = new URL('../../version.json', window.location.href);
+  let loadedVersion = null;
+  let checking = false;
+
+  async function checkForAppUpdate() {
+    if (checking || document.hidden) return;
+    if (document.querySelector('.modal-backdrop.open, .modal.show')) return;
+    checking = true;
+    try {
+      const url = new URL(VERSION_URL.href);
+      url.searchParams.set('t', String(Date.now()));
+      const response = await fetch(url.href, { cache: 'no-store' });
+      if (!response.ok) return;
+      const data = await response.json();
+      const version = String(data?.version || '').trim();
+      if (!version) return;
+      if (!loadedVersion) {
+        loadedVersion = version;
+        return;
+      }
+      if (version !== loadedVersion) {
+        loadedVersion = version;
+        const target = new URL(window.location.href);
+        target.searchParams.set('_v', version.slice(0, 16));
+        window.location.replace(target.href);
+      }
+    } catch (error) {
+      // Version check is best-effort only.
+    } finally {
+      checking = false;
+    }
+  }
+
+  checkForAppUpdate();
+  window.setInterval(checkForAppUpdate, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) checkForAppUpdate();
+  });
+  window.addEventListener('focus', checkForAppUpdate);
+})();
+</script>
 </body>
 </html>
