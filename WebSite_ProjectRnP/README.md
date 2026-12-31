@@ -112,20 +112,36 @@ dikunci.
   terbuka langsung logout.
 - Login e-MIRA dan GRC memakai sesi Supabase yang sama di browser tersebut.
 - Data, checklist, tindak lanjut, dan Log-Update GRC disimpan di Supabase tabel
-  `grc_state` dan disiarkan realtime. Data lokal lama dipindahkan otomatis saat
-  login pertama setelah migrasi, lalu salinan lokal dihapus. Jalankan
+  `grc_state`. Perubahan user disimpan dulu sebagai draft cloud di `grc_drafts`
+  dan baru menjadi data resmi setelah **Submit Perubahan** dikonfirmasi. Jika
+  cloud belum berisi data, data lokal lama dijadikan draft saat login pertama,
+  lalu salinan lokal dihapus; user perlu menekan Submit untuk menyimpan draft
+  pertama. Jika cloud sudah berisi data, data cloud dipakai. Jalankan
   [`supabase/grc-cloud.sql`](supabase/grc-cloud.sql) sebelum login pertama agar
-  tabel dan view cloud tersedia.
+  tabel, draft, backup, dan view cloud tersedia. Jika versi lama
+  `grc-cloud.sql` sudah pernah dijalankan, jalankan ulang file terbaru sebelum
+  membuka aplikasi versi ini.
+- Setiap submit otomatis membuat backup di `grc_backups`. Sistem menyimpan 20
+  versi sebelumnya. Super User dapat membuka menu **Backup** dan melakukan
+  restore; Log-Update tidak ikut di-rollback dan aksi restore dicatat di log.
 
 Di halaman GRC tersedia tombol **Pengaturan User** untuk Admin dan Super User.
 Tombol itu membuka dialog yang terhubung ke **pengaturan user e-MIRA**:
 
 - **Super User** dapat menambah/mengedit akun, mengubah role, mengatur akses
-  e-MIRA/GRC, reset password, dan menonaktifkan akun melalui e-MIRA.
+  e-MIRA/GRC, reset password, menonaktifkan akun, serta memakai menu **Backup &
+  Restore** data GRC.
 - **Admin** dapat menambah akun User dan memilih centang akses saat pembuatan
   melalui e-MIRA; batas pengelolaan akun mengikuti otorisasi Admin di e-MIRA.
 - **User** hanya dapat mengubah password sendiri melalui dialog Pengaturan di
   GRC. Jika lupa password, pengguna harus menghubungi Admin.
+
+Saat user mengedit, perubahan masuk ke draft cloud. Di bagian bawah muncul bar
+**Submit Perubahan**; user harus membuka konfirmasi, membaca daftar perubahan dan
+nama user terakhir, mencentang pernyataan, lalu menekan **YA, GANTI DATA**.
+Data cloud terakhir tetap dipakai oleh Preview Dashboard dan user lain sampai
+Submit dikonfirmasi. Jika data cloud berubah saat dialog terbuka, konfirmasi
+diperbarui otomatis sebelum submit diproses.
 
 Tombol **Preview Dashboard** tersedia di **halaman login GRC**, sehingga status
 terakhir dapat dilihat tanpa login. Tampilan hanya berupa ringkasan: progress
@@ -138,7 +154,7 @@ diakses. Klik **Tutup Preview** untuk kembali.
 Preview tanpa login mengambil ringkasan terbaru dari cloud melalui view
 `grc_public_dashboard`; detail internal tidak ikut diekspos.
 
-Tombol **Log-Update** di topbar GRC (di kanan **Reset**) menampilkan seluruh riwayat perubahan data. Setiap
+Tombol **Log-Update** di topbar GRC (di kanan **Reset**) menampilkan seluruh riwayat perubahan data. Log direset langsung oleh Admin/Super User melalui cloud. Setiap
 entri ditampilkan berurutan: nama pengguna, waktu perubahan (WIB), lalu rincian
 perubahan yang dilakukan. Log disimpan di `S.log` dan tidak dipotong jumlah
 entrinya, sehingga semua perubahan ikut tersimpan, diekspor, dan digabung saat
@@ -151,8 +167,9 @@ telah dihapus. Untuk mengosongkan log, buka **Log-Update** lalu tekan **Reset Lo
 e-MIRA dan GRC memeriksa `version.json` secara berkala dan saat tab difokuskan.
 Jika deployment baru terdeteksi, halaman dimuat ulang otomatis sehingga user
 tidak perlu refresh atau membersihkan cache setelah versi pertama yang memuat
-pemeriksaan ini. Tab lama yang belum memuat pemeriksaan tersebut tetap perlu
-satu kali reload. Detail build command ada di
+pemeriksaan ini. Reload ditunda saat ada draft yang belum disubmit atau dialog
+terbuka. Tab lama yang belum memuat pemeriksaan tersebut tetap perlu satu kali
+reload. Detail build command ada di
 [DEPLOY-CLOUDFLARE.md](DEPLOY-CLOUDFLARE.md).
 
 ### Auto logout

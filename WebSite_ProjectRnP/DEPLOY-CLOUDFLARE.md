@@ -33,17 +33,21 @@ Copy seluruh isi [supabase/app-access.sql](supabase/app-access.sql), lalu klik
 **Run**. Setelah itu jalankan juga
 [supabase/realtime-profiles.sql](supabase/realtime-profiles.sql) agar perubahan
 akun/role/akses langsung tersinkron, dan
-[supabase/grc-cloud.sql](supabase/grc-cloud.sql) untuk penyimpanan cloud data
-GRC. Hasil yang benar:
+[supabase/grc-cloud.sql](supabase/grc-cloud.sql) untuk draft, submit, backup,
+dan penyimpanan cloud data GRC. Script ini aman dijalankan ulang pada project
+yang sudah memiliki tabel GRC lama. Hasil yang benar:
 
 ```text
 Success. No rows returned
 ```
 
 Setelah SQL dijalankan, login pertama kali dari browser yang berisi data GRC
-terbaru. Data GRC lokal akan diunggah ke cloud lalu salinan lokal dihapus.
-Lakukan ini sebelum user lain login agar data yang dipindahkan adalah versi
-terbaru.
+terbaru. Jika cloud belum berisi data, data GRC lokal akan menjadi draft cloud
+lalu salinan lokal dihapus. Buka **Submit Perubahan**, centang konfirmasi, lalu
+tekan **YA, GANTI DATA** agar draft menjadi data resmi. Lakukan ini sebelum user
+lain login agar data yang dipindahkan adalah versi terbaru. Setelah submit,
+Preview Dashboard tanpa login akan menampilkan ringkasan dari data cloud
+tersebut. Jika cloud sudah berisi data, data lokal lama tidak dipakai.
 
 Tanpa migrasi ini, penyimpanan akun akan gagal dengan pesan seperti:
 
@@ -204,8 +208,9 @@ Setelah itu update berikutnya berjalan otomatis.
   `supabase/app-access.sql` di Supabase SQL Editor.
 - **Login GRC: data cloud belum dapat dimuat**: jalankan
   `supabase/grc-cloud.sql` di Supabase SQL Editor, lalu coba login lagi.
-- **Preview tanpa login kosong**: belum ada data cloud. Login dari browser yang
-  berisi data GRC terbaru untuk mengunggah data pertama.
+- **Preview tanpa login kosong**: belum ada data cloud yang disubmit. Login dari
+  browser yang berisi data GRC terbaru, lalu tekan **Submit Perubahan** untuk
+  menjadikan draft sebagai data resmi.
 - **Gagal mengubah Super User terakhir**: sistem menolak menurunkan Super User
   terakhir. Promosikan atau buat Super User aktif lain terlebih dahulu.
 - **Hanya Admin yang login**: Admin hanya dapat menambah akun User. Perubahan
@@ -218,8 +223,10 @@ Setelah itu update berikutnya berjalan otomatis.
   Cloudflare.
 - Login, akun, dan data e-MIRA tetap memakai Supabase. Memindahkan hosting tidak
   memindahkan data.
-- Data dan Log-Update GRC disimpan di Supabase `grc_state` dan sinkron realtime
-  antar-perangkat setelah menjalankan `supabase/grc-cloud.sql`.
+- Data dan Log-Update GRC disimpan di Supabase `grc_state`; perubahan user
+  masuk ke `grc_drafts` dan baru disiarkan realtime setelah **Submit Perubahan**
+  dikonfirmasi. Backup 20 versi disimpan di `grc_backups` dan dapat direstore
+  Super User setelah menjalankan `supabase/grc-cloud.sql`.
 - Panduan resmi Cloudflare:
   [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/)
   dan [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).
