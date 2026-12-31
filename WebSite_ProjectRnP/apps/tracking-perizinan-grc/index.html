@@ -583,7 +583,7 @@ body.grc-preview-open{overflow:hidden}
 
   <div class="footer">
     <span data-i18n="ft1">Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan &amp; SLA terkini sebelum eksekusi.</span><br>
-    <span data-i18n="ft2">Data tersimpan otomatis di browser ini (localStorage). Gunakan Ekspor untuk berbagi/backup.</span>
+    <span data-i18n="ft2">Data tersimpan otomatis di cloud (Supabase). Gunakan Ekspor untuk berbagi/backup.</span>
   </div>
 </div>
 <div class="modal" id="grcSettingsModal">
@@ -846,7 +846,7 @@ const I18N = {
   b_markeks:"★ Tandai kandidat eksisting RU IV", b_clearsrc:"↺ Semua ke baru", b_openall:"Buka semua", b_closeall:"Tutup semua",
   m_title:"Berbagi Data — Multi-User", m_secA:"A. File Bersama Otomatis (Chrome / Edge)", m_connect:"Hubungkan ke file bersama", m_create:"Buat file bersama baru",
   m_secAfb:"A. File Bersama (browser ini)", m_secB:"B. Manual (semua browser) — Ekspor / Impor", m_close:"Tutup", lang_label:"Bahasa",
-  ft1:"Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan & SLA terkini sebelum eksekusi.", ft2:"Data tersimpan otomatis di browser ini (localStorage). Gunakan Ekspor untuk berbagi/backup.",
+  ft1:"Dokumen kerja internal · Estimasi tanggal indikatif (Timeline BD) · Konfirmasi peraturan & SLA terkini sebelum eksekusi.", ft2:"Data tersimpan otomatis di cloud (Supabase). Gunakan Ekspor untuk berbagi/backup.",
 
   // tab labels (juga di template, untuk refresh dinamis tak dipakai)
   // toast
@@ -943,7 +943,7 @@ const I18N = {
   b_markeks:"★ Mark RU IV existing candidates", b_clearsrc:"↺ All to new", b_openall:"Expand all", b_closeall:"Collapse all",
   m_title:"Share Data — Multi-User", m_secA:"A. Automatic Shared File (Chrome / Edge)", m_connect:"Connect to shared file", m_create:"Create new shared file",
   m_secAfb:"A. Shared File (this browser)", m_secB:"B. Manual (all browsers) — Export / Import", m_close:"Close", lang_label:"Language",
-  ft1:"Internal working document · Indicative dates (BD Timeline) · Confirm current regulations & SLAs before execution.", ft2:"Data is saved automatically in this browser (localStorage). Use Export to share/backup.",
+  ft1:"Internal working document · Indicative dates (BD Timeline) · Confirm current regulations & SLAs before execution.", ft2:"Data is saved automatically in the cloud (Supabase). Use Export to share/backup.",
 
  }
 };
@@ -1061,7 +1061,7 @@ function naReason(id){
   return "";
 }
 function activePermits(){ return PERMITS.filter(p=>!isNA(p.id)); }
-function productLabel(){ const m=productMode(); return m==='bbn'?T('prod_label_bbn'):m==='bbm'?T('prod_label_bbm'):T('prod_label_both'); }
+function productLabel(){ return productLabelForMode(productMode()); }
 
 // ---- week / snapshot helpers ----
 function isoWeek(d){
@@ -1085,6 +1085,14 @@ function stampPermit(id){ P(id).updated=new Date().toISOString(); }
 // ====================== STATE ======================
 let S = load();
 let auditBaseline = null;
+const GRC_CLOUD_ROW_ID = 'main';
+let grcCloudReady = false;
+let grcCloudSaving = false;
+let grcCloudDirty = false;
+let grcCloudSaveTimer = null;
+let grcCloudLastUpdated = 0;
+let grcCloudChannel = null;
+let grcCloudErrorShown = false;
 function load(){
   try{ const raw=localStorage.getItem(KEY); if(raw){ const o=JSON.parse(raw), d=seed(); Object.keys(d.permits).forEach(k=>{ if(!o.permits[k]) o.permits[k]=d.permits[k]; }); return o; } }catch(e){}
   return seed();
@@ -1114,9 +1122,178 @@ function save(){
     const changes = auditDiff(before);
     if (changes.length) auditAppend(changes);
   }
-  lsSet(KEY,JSON.stringify(S));
+  queueGrcCloudSave();
   auditBaseline = auditSnapshot();
 }
+
+function grcComparableState(state){
+  const out={meta:{jettyMode:(state.meta&&state.meta.jettyMode)||'laut',product:(state.meta&&state.meta.product)||'both'},permits:{}};
+  PERMITS.forEach(p=>{
+    const a=(state.permits&&state.permits[p.id])||{};
+    out.permits[p.id]={
+      status:a.status||'belum',
+      pic:a.pic||'',
+      source:a.source||'baru',
+      target:a.target||'',
+      berlaku:a.berlaku||'',
+      alur:Array.isArray(a.alur)?a.alur.map(Boolean):[],
+      dokumen:Array.isArray(a.dokumen)?a.dokumen.map(Boolean):[],
+      pen:Array.isArray(a.pen)?a.pen.map(Boolean):[],
+      eks:Array.isArray(a.eks)?a.eks.map(Boolean):[],
+      followups:Array.isArray(a.followups)?a.followups.map(f=>({date:f.date||'',text:f.text||'',by:f.by||'',status:f.status||''})):[]
+    };
+  });
+  return JSON.stringify(out);
+}
+function grcHasMeaningfulChanges(){
+  if (Array.isArray(S.log) && S.log.length) return true;
+  return grcComparableState(S) !== grcComparableState(seed());
+}
+function grcPublicSummary(){
+  return {
+    version: 1,
+    updatedAt: S.meta.updated,
+    jettyMode: jettyMode(),
+    product: productMode(),
+    permits: activePermits()
+      .slice()
+      .sort((a,b)=>(ORDER[a.id]||999)-(ORDER[b.id]||999))
+      .map(p=>({
+        id: p.id,
+        name: EP(p.id).judul,
+        grup: p.grup,
+        status: statusOf(p.id),
+        pct: progress(p.id),
+        counted: counted(p.id),
+        order: ORDER[p.id] || 999
+      }))
+  };
+}
+function queueGrcCloudSave(delay = 700){
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser || !grcCloudReady) return;
+  grcCloudDirty = true;
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer = window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, delay);
+}
+async function grcCloudFlush(){
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser || !grcCloudReady) return false;
+  if(grcCloudSaving){ grcCloudDirty=true; return false; }
+  if(!grcCloudDirty) return true;
+  grcCloudSaving=true;
+  grcCloudDirty=false;
+  try {
+    const { data, error } = await client
+      .from('grc_state')
+      .upsert({
+        id: GRC_CLOUD_ROW_ID,
+        data: S,
+        public_summary: grcPublicSummary(),
+        updated_by: window.grcCurrentUser.id
+      }, { onConflict: 'id' })
+      .select('updated_at')
+      .maybeSingle();
+    if (error) throw error;
+    if (data?.updated_at) grcCloudLastUpdated = Date.parse(data.updated_at);
+    grcCloudErrorShown=false;
+    try { window.localStorage.removeItem(KEY); } catch (error) { /* abaikan */ }
+    return true;
+  } catch (error) {
+    grcCloudDirty=true;
+    console.error('GRC: data cloud gagal disimpan.', error);
+    if(!grcCloudErrorShown){
+      grcCloudErrorShown=true;
+      toast('Sinkronisasi cloud gagal. Perubahan akan dicoba lagi.');
+    }
+    window.clearTimeout(grcCloudSaveTimer);
+    grcCloudSaveTimer=window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, 4000);
+    return false;
+  } finally {
+    grcCloudSaving=false;
+    if(grcCloudDirty && !grcCloudSaveTimer){
+      grcCloudSaveTimer=window.setTimeout(()=>{ grcCloudSaveTimer=null; grcCloudFlush().catch(()=>{}); }, 700);
+    }
+  }
+}
+function stampGrcReporter(){
+  if (window.grcCurrentUser?.name) S.meta.reporter = window.grcCurrentUser.name;
+}
+function applyGrcCloudState(data){
+  S=ensureShape(data);
+  stampGrcReporter();
+  auditBaseline=auditSnapshot();
+  refreshAll();
+}
+function subscribeGrcCloudState(){
+  const client=window.grcCloudClient;
+  if(!client || grcCloudChannel || !window.grcCurrentUser) return;
+  grcCloudChannel=client
+    .channel('grc-state')
+    .on('postgres_changes',{event:'*',schema:'public',table:'grc_state',filter:'id=eq.main'},(payload)=>{
+      const row=payload?.new;
+      if(!row?.data) return;
+      const stamp=row.updated_at?Date.parse(row.updated_at):0;
+      if(stamp && stamp <= grcCloudLastUpdated) return;
+      if(grcCloudSaving || grcCloudDirty) return;
+      if(JSON.stringify(row.data) === JSON.stringify(S)){ if(stamp) grcCloudLastUpdated=stamp; return; }
+      grcCloudLastUpdated=stamp||Date.now();
+      applyGrcCloudState(row.data);
+      toast('Data diperbarui dari cloud.');
+    })
+    .subscribe();
+}
+function stopGrcCloudData(){
+  window.clearTimeout(grcCloudSaveTimer);
+  grcCloudSaveTimer=null;
+  if(grcCloudChannel && window.grcCloudClient){
+    try { window.grcCloudClient.removeChannel(grcCloudChannel); } catch(error) { /* abaikan */ }
+    grcCloudChannel=null;
+  }
+  grcCloudReady=false;
+  grcCloudDirty=false;
+  grcCloudSaving=false;
+}
+async function grcLoadCloudState(){
+  const client=window.grcCloudClient;
+  if(!client || !window.grcCurrentUser) throw new Error('Supabase client belum siap.');
+  const { data:row, error } = await client
+    .from('grc_state')
+    .select('data, updated_at')
+    .eq('id', GRC_CLOUD_ROW_ID)
+    .maybeSingle();
+  if(error) throw error;
+  const hasCloud = row?.data && row.data.permits && typeof row.data.permits === 'object' && Object.keys(row.data.permits).length > 0;
+  if(hasCloud){
+    S=ensureShape(row.data);
+    stampGrcReporter();
+    auditBaseline=auditSnapshot();
+    grcCloudLastUpdated=row.updated_at?Date.parse(row.updated_at):Date.now();
+    grcCloudReady=true;
+    try { window.localStorage.removeItem(KEY); } catch(error) { /* abaikan */ }
+    subscribeGrcCloudState();
+    refreshAll();
+    return;
+  }
+
+  S=ensureShape(S);
+  stampGrcReporter();
+  auditBaseline=auditSnapshot();
+  grcCloudReady=true;
+  subscribeGrcCloudState();
+  if(grcHasMeaningfulChanges()){
+    grcCloudDirty=true;
+    const saved=await grcCloudFlush();
+    if(!saved) throw new Error('Data GRC belum dapat disimpan ke cloud.');
+  }
+  try { window.localStorage.removeItem(KEY); } catch(error) { /* abaikan */ }
+  refreshAll();
+}
+window.grcLoadCloudState = grcLoadCloudState;
+window.grcStopCloudData = stopGrcCloudData;
+window.grcFlushCloudData = async function(){
+  if(grcCloudDirty && window.grcCloudClient && window.grcCurrentUser) await grcCloudFlush();
+};
 
 // ====================== AUDIT LOG ======================
 function auditActor(){
@@ -1766,40 +1943,103 @@ function renderExec(){
   </div>`;
 }
 
-function dashboardPreviewHtml(){
-  const ov=overall(), c=countStatus(), active=activePermits().length;
-  const groups=["A","B","C","D"].map(g=>{
-    const ids=PERMITS.filter(p=>p.grup===g && !isNA(p.id)).map(p=>p.id);
-    const cc={belum:0,berjalan:0,selesai:0};
-    ids.forEach(id=>{ const st=statusOf(id); if(cc[st]!=null) cc[st]++; });
-    const pv=ids.length ? Math.round(ids.map(progress).reduce((x,y)=>x+y,0)/ids.length) : 0;
-    return {g,pv,cc,n:ids.length};
+function productLabelForMode(mode){
+  return mode === 'bbn' ? T('prod_label_bbn') : mode === 'bbm' ? T('prod_label_bbm') : T('prod_label_both');
+}
+
+function buildDashboardPreviewModel(meta, permits){
+  const list = (Array.isArray(permits) ? permits : []).map((item) => ({
+    id: String(item.id || ''),
+    name: String(item.name || ''),
+    grup: String(item.grup || 'A'),
+    status: String(item.status || 'belum'),
+    pct: Math.max(0, Math.min(100, Number(item.pct) || 0)),
+    counted: item.counted !== false,
+    order: Number(item.order) || 999
+  })).filter((item) => item.id).sort((a, b) => a.order - b.order);
+  const counts = { belum: 0, berjalan: 0, selesai: 0 };
+  list.forEach((item) => { if (counts[item.status] != null) counts[item.status]++; });
+  const counted = list.filter((item) => item.counted);
+  const overallPct = counted.length ? Math.round(counted.map((item) => item.pct).reduce((x, y) => x + y, 0) / counted.length) : 0;
+  const groups = ['A', 'B', 'C', 'D'].map((g) => {
+    const ids = list.filter((item) => item.grup === g);
+    const cc = { belum: 0, berjalan: 0, selesai: 0 };
+    ids.forEach((item) => { if (cc[item.status] != null) cc[item.status]++; });
+    const pv = ids.length ? Math.round(ids.map((item) => item.pct).reduce((x, y) => x + y, 0) / ids.length) : 0;
+    return { g, pv, cc, n: ids.length };
   });
+  const phases = PHASES.map((ph) => {
+    const ids = new Set((ph.ids || []).map(String));
+    const items = list.filter((item) => ids.has(item.id) && item.counted);
+    const pv = items.length ? Math.round(items.map((item) => item.pct).reduce((x, y) => x + y, 0) / items.length) : 0;
+    return { name: phaseName(ph.id), pv, color: ph.color };
+  });
+  return {
+    updatedAt: meta?.updatedAt || new Date().toISOString(),
+    jettyMode: meta?.jettyMode || 'laut',
+    product: meta?.product || 'both',
+    isGuest: Boolean(meta?.isGuest),
+    active: list.length,
+    counts,
+    overallPct,
+    groups,
+    phases,
+    permits: list
+  };
+}
+
+function dashboardModelFromState(){
+  return buildDashboardPreviewModel({
+    updatedAt: S.meta.updated,
+    jettyMode: jettyMode(),
+    product: productMode(),
+    isGuest: false
+  }, activePermits().map((p) => ({
+    id: p.id,
+    name: EP(p.id).judul,
+    grup: p.grup,
+    status: statusOf(p.id),
+    pct: progress(p.id),
+    counted: counted(p.id),
+    order: ORDER[p.id] || 999
+  })));
+}
+
+function dashboardModelFromSummary(summary){
+  return buildDashboardPreviewModel({
+    updatedAt: summary?.updatedAt || new Date().toISOString(),
+    jettyMode: summary?.jettyMode || 'laut',
+    product: summary?.product || 'both',
+    isGuest: true
+  }, summary?.permits || []);
+}
+
+function dashboardPreviewHtml(model){
+  const c = model.counts;
   return `
   <div class="rep-head" style="margin-bottom:14px">
     <div>
       <h2>${tlang('Ringkasan Status Perizinan','Permit Status Summary')}</h2>
-      <div class="meta">${T('r_updated')} ${fmtDate(S.meta.updated)} · Green Refinery Cilacap · 6,000 BPD · <span class="badge" style="background:#e8f1f5;color:var(--navy)">${T('ban_jetty')} ${jettyMode()==='sungai'?T('ban_at_sungai'):T('ban_at_laut')}</span> <span class="badge" style="background:#e8f1f5;color:var(--navy)">${esc(productLabel())}</span></div>
+      <div class="meta">${T('r_updated')} ${fmtDate(model.updatedAt)} · Green Refinery Cilacap · 6,000 BPD · <span class="badge" style="background:#e8f1f5;color:var(--navy)">${T('ban_jetty')} ${model.jettyMode==='sungai'?T('ban_at_sungai'):T('ban_at_laut')}</span> <span class="badge" style="background:#e8f1f5;color:var(--navy)">${esc(productLabelForMode(model.product))}</span></div>
     </div>
   </div>
 
   <div class="exec-hero">
     <div class="card" style="padding:14px">
-      <div class="gauge">${ring(ov,210,20,ringColor(ov))}
-        <div class="center"><div class="big">${ov}%</div><div class="cap">${tlang('Progress Perizinan','Permit Progress')}</div></div>
+      <div class="gauge">${ring(model.overallPct,210,20,ringColor(model.overallPct))}
+        <div class="center"><div class="big">${model.overallPct}%</div><div class="cap">${tlang('Progress Perizinan','Permit Progress')}</div></div>
       </div>
     </div>
     <div>
       <div class="kpis">
-        <div class="kpi k0"><div class="n">${active}</div><div class="l">${tlang('Total izin aktif','Active permits')}</div></div>
+        <div class="kpi k0"><div class="n">${model.active}</div><div class="l">${tlang('Total izin aktif','Active permits')}</div></div>
         <div class="kpi k1"><div class="n">${c.selesai}</div><div class="l">${T('e_izin_selesai')}</div></div>
         <div class="kpi k2"><div class="n">${c.berjalan}</div><div class="l">${T('e_berjalan')}</div></div>
         <div class="kpi k4"><div class="n">${c.belum}</div><div class="l">${T('e_belum')}</div></div>
       </div>
       <div class="card" style="padding:14px 16px">
-        ${PHASES.map(ph=>{const pv=phaseProgress(ph.ids);
-          return `<div class="phase-row"><div class="pn" style="width:160px">${phaseName(ph.id)}</div>
-          <div class="pbar"><span style="width:${pv}%;background:${ph.color}"></span></div><div class="pv">${pv}%</div></div>`;}).join("")}
+        ${model.phases.map(ph=>`<div class="phase-row"><div class="pn" style="width:160px">${ph.name}</div>
+          <div class="pbar"><span style="width:${ph.pv}%;background:${ph.color}"></span></div><div class="pv">${ph.pv}%</div></div>`).join("")}
       </div>
     </div>
   </div>
@@ -1807,7 +2047,7 @@ function dashboardPreviewHtml(){
   <div class="panel card">
     <h3>${T('e_group')}</h3>
     <div class="grpgrid">
-      ${groups.map(o=>`<div class="gcard">
+      ${model.groups.map(o=>`<div class="gcard">
         <div class="gh"><span class="grp ${GRPCLS[o.g]}">${o.g}</span><span class="nm">${grpName(o.g)}</span><span class="pv">${o.pv}%</span></div>
         <div class="pbar"><span style="width:${o.pv}%;background:var(--teal)"></span></div>
         <div class="gstat"><span><b>${o.cc.selesai}</b> ${T('e_selesai')}</span><span><b>${o.cc.berjalan}</b> ${T('e_berjalan2')}</span><span><b>${o.cc.belum}</b> ${T('e_belum')}</span><span>${T('e_of')} <b>${o.n}</b> ${T('e_izin')}</span></div>
@@ -1827,53 +2067,82 @@ function dashboardPreviewHtml(){
           <th>${tlang('Progress','Progress')}</th>
         </tr></thead>
         <tbody>
-          ${activePermits().slice().sort((a,b)=>(ORDER[a.id]||999)-(ORDER[b.id]||999)).map(p=>{
-            const pct=progress(p.id);
-            return `<tr>
+          ${model.permits.map(p=>`<tr>
               <td><b>${esc(p.id)}</b></td>
-              <td class="grc-preview-permit-name">${esc(EP(p.id).judul)}</td>
+              <td class="grc-preview-permit-name">${esc(p.name)}</td>
               <td><span class="grp ${GRPCLS[p.grup]}">${esc(p.grup)}</span> ${esc(grpName(p.grup))}</td>
-              <td><span class="badge st-${statusOf(p.id)}">${esc(stLabel(statusOf(p.id)))}</span></td>
-              <td><span class="minibar"><span style="width:${pct}%"></span></span> <b>${pct}%</b></td>
-            </tr>`;
-          }).join("")}
+              <td><span class="badge st-${p.status}">${esc(stLabel(p.status))}</span></td>
+              <td><span class="minibar"><span style="width:${p.pct}%"></span></span> <b>${p.pct}%</b></td>
+            </tr>`).join("")}
         </tbody>
       </table>
     </div>
   </div>
 
-  ${!window.grcCurrentUser ? `<div class="grc-preview-note"><b>${tlang('Preview tanpa login','Guest preview')}</b> — ${tlang('Status ini berasal dari data terakhir yang tersimpan di browser ini. Data tidak diambil ulang dari server.','This status comes from the last data saved in this browser. It is not fetched from the server.')}</div>` : ''}
+  ${model.isGuest ? `<div class="grc-preview-note"><b>${tlang('Preview tanpa login','Guest preview')}</b> — ${tlang('Status ini diambil dari cloud, bukan dari cache browser.','This status is loaded from the cloud, not from browser cache.')}</div>` : ''}
   <div class="grc-preview-note"><b>${tlang('Mode preview','Preview mode')}</b> — ${tlang('Hanya nama izin, status, dan persentase yang ditampilkan. Checklist, tindak lanjut, dan tombol pengubahan tidak tersedia di preview ini.','Only permit names, status, and percentages are shown. Checklists, follow-ups, and editing controls are not available in this preview.')}</div>
   <div style="text-align:right;margin-top:12px">
     <button type="button" class="btn ghost" onclick="closeDashboardPreview()">${tlang('Tutup Preview','Close Preview')}</button>
   </div>`;
 }
 
-function renderDashboardPreview(){
+function renderDashboardPreview(summary){
   const body=document.getElementById('grcDashboardPreviewBody');
-  if(body) body.innerHTML=dashboardPreviewHtml();
+  if(!body) return;
+  if(summary) body.innerHTML=dashboardPreviewHtml(dashboardModelFromSummary(summary));
+  else body.innerHTML=dashboardPreviewHtml(dashboardModelFromState());
+}
+
+let grcPreviewLoading = false;
+let grcPreviewToken = 0;
+
+async function openDashboardPreview(){
+  const fromLogin = document.body.classList.contains('grc-locked');
+  document.body.classList.toggle('grc-guest-preview', fromLogin);
+  document.getElementById('grcDashboardPreviewModal')?.classList.add('show');
+  document.body.classList.add('grc-preview-open');
+  setDashboardPreviewInert(true);
+
+  if(window.grcCurrentUser){
+    renderDashboardPreview();
+    return;
+  }
+  if(grcPreviewLoading) return;
+  grcPreviewLoading = true;
+  const token = ++grcPreviewToken;
+  const body=document.getElementById('grcDashboardPreviewBody');
+  if(body) body.innerHTML=`<div class="grc-preview-note">${tlang('Memuat dashboard dari cloud...','Loading dashboard from cloud...')}</div>`;
+  try {
+    const summary = await window.grcFetchPublicDashboard?.();
+    if(token !== grcPreviewToken) return;
+    if(!summary){
+      if(body) body.innerHTML=`<div class="grc-preview-note">${tlang('Belum ada data dashboard cloud. Login untuk mengunggah data pertama.','No cloud dashboard data yet. Sign in to upload the first data.')}</div>`;
+      return;
+    }
+    renderDashboardPreview(summary);
+  } catch (error) {
+    console.error('GRC: preview cloud gagal dimuat.', error);
+    if(token === grcPreviewToken && body){
+      body.innerHTML=`<div class="grc-preview-note">${tlang('Preview belum dapat dimuat dari cloud. Pastikan SQL supabase/grc-cloud.sql sudah dijalankan.','Preview could not be loaded from the cloud. Make sure supabase/grc-cloud.sql has been run.')}</div>`;
+    }
+  } finally {
+    grcPreviewLoading = false;
+  }
+}
+
+function closeDashboardPreview(){
+  grcPreviewToken++;
+  grcPreviewLoading = false;
+  document.getElementById('grcDashboardPreviewModal')?.classList.remove('show');
+  document.body.classList.remove('grc-preview-open');
+  document.body.classList.remove('grc-guest-preview');
+  setDashboardPreviewInert(false);
 }
 
 function setDashboardPreviewInert(inert){
   document.querySelectorAll('body > .topbar, body > .tabs, body > .wrap, body > .footer, #grcAuthGate').forEach((element) => {
     element.inert = Boolean(inert);
   });
-}
-
-function openDashboardPreview(){
-  renderDashboardPreview();
-  const fromLogin = document.body.classList.contains('grc-locked');
-  document.body.classList.toggle('grc-guest-preview', fromLogin);
-  document.getElementById('grcDashboardPreviewModal')?.classList.add('show');
-  document.body.classList.add('grc-preview-open');
-  setDashboardPreviewInert(true);
-}
-
-function closeDashboardPreview(){
-  document.getElementById('grcDashboardPreviewModal')?.classList.remove('show');
-  document.body.classList.remove('grc-preview-open');
-  document.body.classList.remove('grc-guest-preview');
-  setDashboardPreviewInert(false);
 }
 
 function timeline(){
@@ -2084,9 +2353,9 @@ function addHistPoint(){
   const i=S.history.findIndex(x=>x.week===wk);
   if(i>=0) S.history[i]=rec; else S.history.push(rec);
   S.history.sort((a,b)=>a.date<b.date?-1:1);
-  lsSet(KEY,JSON.stringify(S)); renderDetail(); toast(tlang("Titik historis ditambahkan","Historical point added"));
+  save(); renderDetail(); toast(tlang("Titik historis ditambahkan","Historical point added"));
 }
-function clearHist(){ if(confirm(tlang("Hapus seluruh riwayat tren?","Clear all trend history?"))){ S.history=[]; recordSnapshot(); lsSet(KEY,JSON.stringify(S)); renderDetail(); toast(tlang("Riwayat tren dihapus","Trend history cleared")); } }
+function clearHist(){ if(confirm(tlang("Hapus seluruh riwayat tren?","Clear all trend history?"))){ S.history=[]; recordSnapshot(); save(); renderDetail(); toast(tlang("Riwayat tren dihapus","Trend history cleared")); } }
 
 // ====================== MERGE / SHAPE ======================
 DEPS["18"]=[];ORDER["18"]=38;DEPS["19"]=["9"];ORDER["19"]=39;DEPS["20"]=[];ORDER["20"]=40;DEPS["21"]=[];ORDER["21"]=41;DEPS["22"]=[];ORDER["22"]=42;DEPS["23"]=[];ORDER["23"]=43;DEPS["24"]=[];ORDER["24"]=44;DEPS["25"]=[];ORDER["25"]=45;DEPS["26"]=[];ORDER["26"]=46;DEPS["27"]=[];ORDER["27"]=47;DEPS["28"]=[];ORDER["28"]=48;DEPS["29"]=[];ORDER["29"]=49;DEPS["30"]=[];ORDER["30"]=50;DEPS["31"]=[];ORDER["31"]=51;PHASES[0].ids.push("18");PHASES[2].ids.push("19");PHASES[0].ids.push("20");PHASES[0].ids.push("21");PHASES[2].ids.push("22");PHASES[2].ids.push("23");PHASES[1].ids.push("24");PHASES[1].ids.push("25");PHASES[1].ids.push("26");PHASES[1].ids.push("27");PHASES[2].ids.push("28");PHASES[0].ids.push("29");PHASES[1].ids.push("30");PHASES[1].ids.push("31");
@@ -2406,6 +2675,17 @@ renderTrack();
     console.error('GRC: klien Supabase gagal dibuat.', error);
     authClient = null;
   }
+  window.grcCloudClient = authClient;
+  window.grcFetchPublicDashboard = async function () {
+    if (!authClient) return null;
+    const { data, error } = await authClient
+      .from('grc_public_dashboard')
+      .select('public_summary, updated_at')
+      .eq('id', 'main')
+      .maybeSingle();
+    if (error) throw error;
+    return data?.public_summary || null;
+  };
 
   const emailFor = (username) => `${String(username || '').trim().toLowerCase()}@emira.local`;
 
@@ -2606,6 +2886,7 @@ renderTrack();
   function showGate(message) {
     stopIdleWatcher();
     unsubscribeProfileChanges();
+    window.grcStopCloudData?.();
     document.body.classList.add('grc-locked');
     if (gate) gate.hidden = false;
     if (userBox) userBox.hidden = true;
@@ -2657,9 +2938,18 @@ renderTrack();
     if (typeof syncReporterInput === 'function') syncReporterInput();
   }
 
-  function applyUser(profile) {
+  async function applyUser(profile) {
     syncUserChrome(profile);
     profileLogoutPending = false;
+    if (typeof window.grcLoadCloudState === 'function') {
+      try {
+        await window.grcLoadCloudState();
+      } catch (error) {
+        console.error('GRC: data cloud tidak dapat dimuat.', error);
+        showGate('Data GRC cloud belum dapat dimuat. Pastikan supabase/grc-cloud.sql sudah dijalankan dan koneksi tersedia.');
+        return;
+      }
+    }
     hideGate();
     startIdleWatcher();
     subscribeProfileChanges();
@@ -2753,7 +3043,7 @@ renderTrack();
       } catch (error) {
         console.warn('GRC: pengaturan auto logout cloud tidak dapat dibaca; memakai cache lokal.', error);
       }
-      applyUser(profile);
+      await applyUser(profile);
     } catch (error) {
       console.error('GRC: login gagal.', error);
       showAlert('Tidak dapat terhubung ke Supabase. Project mungkin dipause atau koneksi bermasalah.');
@@ -2842,7 +3132,10 @@ renderTrack();
   }
 
   window.grcLogout = async function (reason = 'Anda telah keluar.') {
+    try { await window.grcFlushCloudData?.(); } catch (error) { console.warn('GRC: flush cloud saat logout gagal.', error); }
     stopIdleWatcher();
+    unsubscribeProfileChanges();
+    window.grcStopCloudData?.();
     removeIdleTimestamp();
     try { await authClient?.auth.signOut(); } catch (error) { console.warn('GRC: logout gagal.', error); }
     authUser = null;
@@ -2884,7 +3177,7 @@ renderTrack();
             showGate(`Sesi berakhir karena tidak ada aktivitas selama ${idleTimeoutMinutes} menit.`);
             return;
           }
-          applyUser(profile);
+          await applyUser(profile);
           return;
         }
         await authClient.auth.signOut();
