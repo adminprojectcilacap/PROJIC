@@ -60,6 +60,13 @@ Data e-MIRA disimpan pada tabel `app_state` di Supabase dan disinkronkan ke
 semua perangkat. Perubahan dari perangkat lain diterima secara real-time.
 `localStorage` hanya dipakai sebagai cache/fallback lokal.
 
+**Simpan Pemesanan** memakai RPC server `emira_save_booking`, bukan autosave
+seluruh dokumen. Jika dua user menyimpan pemesanan pada ruangan, tanggal, dan
+jam yang sama hampir bersamaan, database memprosesnya berurutan dan pemesanan
+yang datang belakangan ditolak dengan pesan bentrok. Jalankan
+[`supabase/emira-booking-conflict.sql`](supabase/emira-booking-conflict.sql)
+sekali di Supabase SQL Editor (instalasi baru sudah memuatnya di `setup.sql`).
+
 Versi cloud ditandai **e-MIRA V.1.0 · Cloud** pada footer login, sidebar, dan
 footer aplikasi. Jika perangkat masih menampilkan **V.1.0** tanpa label **Cloud**, browser
 masih memuat berkas lama dan akun baru akan tersimpan lokal, bukan ke Supabase.
@@ -92,6 +99,9 @@ CDN.
   belum disinkronkan ke cloud.
 - `app_state` dapat ditulis oleh semua user aktif. Pembatasan tombol dan role
   tetap dilakukan di aplikasi; model ini cocok untuk tim internal tepercaya.
+- Aturan bentrok **Simpan Pemesanan** bersifat server-side. Perubahan data
+  lain (pekerja, ruangan, fungsi, template) tetap memakai autosave dokumen;
+  validasi bentrok jadwal hanya diterapkan pada pemesanan.
 
 User dapat membuat pemesanan ruang rapat dan membatalkan pemesanan miliknya
 sendiri. User tidak dapat mengubah atau menghapus pemesanan, mengirim
@@ -412,7 +422,7 @@ tetap berfungsi pada URL project page GitHub.
 
 ## Sumber data dan aset
 
-- Data cuaca: [API publik BMKG](https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4=33.01.22.1001&x=1) (gratis).
+- Data cuaca: [JSON prakiraan BMKG](https://www.bmkg.go.id/publik/cuaca/33.01.22.1001?x=1) (gratis).
 - Prakiraan resmi: [BMKG — Prakiraan Cuaca Cilacap](https://www.bmkg.go.id/cuaca/prakiraan-cuaca/33.01.22.1001).
 - Logo Pertamina: [Wikimedia Commons — Pertamina Logo.svg](https://commons.wikimedia.org/wiki/File:Pertamina_Logo.svg).
 - Logo Danantara Indonesia: [Media Center / Asset BPI Danantara](https://www.danantarindonesia.co.id/id/media-center/asset).
