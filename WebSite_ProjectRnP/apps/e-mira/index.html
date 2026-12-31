@@ -7389,6 +7389,22 @@ ul {
   color: #7f9aac;
 }
 
+.login-back-portal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 14px;
+  color: #0b5fa5;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login-back-portal:hover {
+  text-decoration: underline;
+}
+
 .login-footer {
   position: relative;
   z-index: 1;
@@ -8169,6 +8185,7 @@ body[data-role="user"] [data-worker-create] {
           <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
           <span>Lupa password atau butuh akun baru? Hubungi Admin.</span>
         </div>
+        <a class="login-back-portal" href="../../index.html">Kembali ke portal PROJIC</a>
       </section>
     </div>
     <footer class="login-footer">
@@ -10691,14 +10708,14 @@ function loadBookings() {
   return seeded;
 }
 
-function persistBookings(list = bookings, silent = false) {
+function persistBookings(list = bookings, silent = false, syncCloud = true) {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
       version: STORAGE_VERSION,
       savedAt: new Date().toISOString(),
       bookings: list
     }));
-    scheduleCloudSave();
+    if (syncCloud) scheduleCloudSave();
     return true;
   } catch (error) {
     console.warn('e-MIRA: data tidak dapat disimpan.', error);
@@ -13828,7 +13845,7 @@ function validateBookingForm() {
   };
 }
 
-function saveBooking(event) {
+async function saveBooking(event) {
   event.preventDefault();
   const requestedId = document.getElementById('bookingId')?.value || '';
   if (requestedId && !isSuperUser()) {
@@ -13842,6 +13859,11 @@ function saveBooking(event) {
 
   const data = validateBookingForm();
   if (!data) return;
+
+  if (!cloud || !currentUser) {
+    showToast('Cloud belum tersambung', 'Pemesanan belum disimpan karena server cloud tidak tersedia.', 'error');
+    return;
+  }
 
   const existing = data.id ? bookings.find((booking) => booking.id === data.id) : null;
   const now = new Date().toISOString();
@@ -13877,13 +13899,51 @@ function saveBooking(event) {
     updatedAt: now
   };
 
-  if (existing) {
-    bookings = bookings.map((item) => (item.id === existing.id ? booking : item));
-  } else {
-    bookings = [...bookings, booking];
+  let result;
+  try {
+    const { data, error } = await cloud.rpc('emira_save_booking', { p_booking: booking });
+    if (error) throw error;
+    result = data;
+  } catch (error) {
+    console.error('e-MIRA: pemesanan gagal disimpan ke cloud.', error);
+    showToast('Pemesanan gagal disimpan', error?.message || 'Server cloud tidak dapat dihubungi.', 'error');
+    return;
   }
 
-  persistBookings();
+  if (result?.ok !== true) {
+    if (Array.isArray(result?.bookings)) {
+      bookings = result.bookings.map((item) => {
+        try { return normalizeBooking(item); } catch (error) { return null; }
+      }).filter(Boolean);
+      persistBookings(bookings, true, false);
+      renderAll();
+    }
+    if (result?.error === 'slot_conflict' && result.conflict) {
+      const conflict = result.conflict;
+      const message = `Jadwal bentrok dengan "${conflict.title}" (${conflict.start}–${conflict.end} WIB) di ${getRoom(conflict.roomId)?.name || 'ruangan yang sama'}.`;
+      const fieldStart = document.getElementById('fieldStart');
+      const formAlert = document.getElementById('formAlert');
+      if (fieldStart) fieldStart.classList.add('invalid');
+      if (formAlert) {
+        formAlert.hidden = false;
+        formAlert.innerHTML = `<strong>Pemesanan ditolak.</strong><br>${esc(message)}`;
+      }
+      showToast('Pemesanan ditolak', message, 'error');
+      return;
+    }
+    showToast('Pemesanan ditolak', result?.error === 'not_authorized' ? 'Anda tidak memiliki akses untuk menyimpan pemesanan ini.' : 'Pemesanan tidak dapat disimpan ke cloud.', 'error');
+    return;
+  }
+
+  if (Array.isArray(result.bookings)) {
+    bookings = result.bookings.map((item) => {
+      try { return normalizeBooking(item); } catch (error) { return null; }
+    }).filter(Boolean);
+  }
+
+  // Cloud sudah diperbarui oleh RPC booking. Cukup perbarui salinan lokal tanpa
+  // mengirim ulang seluruh app_state yang bisa menimpa perubahan user lain.
+  persistBookings(bookings, true, false);
   closeModal('bookingModal');
   state.bookingPage = 1;
   if (!existing) state.bookingTab = 'upcoming';
