@@ -32,11 +32,18 @@ Editor:
 Copy seluruh isi [supabase/app-access.sql](supabase/app-access.sql), lalu klik
 **Run**. Setelah itu jalankan juga
 [supabase/realtime-profiles.sql](supabase/realtime-profiles.sql) agar perubahan
-akun/role/akses langsung tersinkron. Hasil yang benar:
+akun/role/akses langsung tersinkron, dan
+[supabase/grc-cloud.sql](supabase/grc-cloud.sql) untuk penyimpanan cloud data
+GRC. Hasil yang benar:
 
 ```text
 Success. No rows returned
 ```
+
+Setelah SQL dijalankan, login pertama kali dari browser yang berisi data GRC
+terbaru. Data GRC lokal akan diunggah ke cloud lalu salinan lokal dihapus.
+Lakukan ini sebelum user lain login agar data yang dipindahkan adalah versi
+terbaru.
 
 Tanpa migrasi ini, penyimpanan akun akan gagal dengan pesan seperti:
 
@@ -195,6 +202,10 @@ Setelah itu update berikutnya berjalan otomatis.
   pastikan status Success, lalu hard refresh. Bisa juga buka incognito.
 - **Gagal simpan akun: `access_emira` tidak ditemukan**: jalankan
   `supabase/app-access.sql` di Supabase SQL Editor.
+- **Login GRC: data cloud belum dapat dimuat**: jalankan
+  `supabase/grc-cloud.sql` di Supabase SQL Editor, lalu coba login lagi.
+- **Preview tanpa login kosong**: belum ada data cloud. Login dari browser yang
+  berisi data GRC terbaru untuk mengunggah data pertama.
 - **Gagal mengubah Super User terakhir**: sistem menolak menurunkan Super User
   terakhir. Promosikan atau buat Super User aktif lain terlebih dahulu.
 - **Hanya Admin yang login**: Admin hanya dapat menambah akun User. Perubahan
@@ -207,8 +218,8 @@ Setelah itu update berikutnya berjalan otomatis.
   Cloudflare.
 - Login, akun, dan data e-MIRA tetap memakai Supabase. Memindahkan hosting tidak
   memindahkan data.
-- Data dan log GRC masih tersimpan di browser (localStorage/IndexedDB), belum
-  tersinkron ke Supabase.
+- Data dan Log-Update GRC disimpan di Supabase `grc_state` dan sinkron realtime
+  antar-perangkat setelah menjalankan `supabase/grc-cloud.sql`.
 - Panduan resmi Cloudflare:
   [Git integration](https://developers.cloudflare.com/pages/get-started/git-integration/)
   dan [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).

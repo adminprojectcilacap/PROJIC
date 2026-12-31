@@ -111,8 +111,11 @@ dikunci.
   atau e-MIRA dicabut, akun dinonaktifkan, atau akun dihapus, sesi yang sedang
   terbuka langsung logout.
 - Login e-MIRA dan GRC memakai sesi Supabase yang sama di browser tersebut.
-- Data GRC masih tersimpan di `localStorage`/`IndexedDB` browser, belum
-  disinkronkan ke Supabase. Login tidak mengubah lokasi penyimpanan data GRC.
+- Data, checklist, tindak lanjut, dan Log-Update GRC disimpan di Supabase tabel
+  `grc_state` dan disiarkan realtime. Data lokal lama dipindahkan otomatis saat
+  login pertama setelah migrasi, lalu salinan lokal dihapus. Jalankan
+  [`supabase/grc-cloud.sql`](supabase/grc-cloud.sql) sebelum login pertama agar
+  tabel dan view cloud tersedia.
 
 Di halaman GRC tersedia tombol **Pengaturan User** untuk Admin dan Super User.
 Tombol itu membuka dialog yang terhubung ke **pengaturan user e-MIRA**:
@@ -132,8 +135,8 @@ dan persentase progress. Selama preview aktif, halaman login/aplikasi utama
 dikunci dan checklist, tindak lanjut, serta tombol pengubahan tidak dapat
 diakses. Klik **Tutup Preview** untuk kembali.
 
-Preview tanpa login memakai data terakhir yang tersimpan di browser tersebut,
-bukan data cloud lintas perangkat.
+Preview tanpa login mengambil ringkasan terbaru dari cloud melalui view
+`grc_public_dashboard`; detail internal tidak ikut diekspos.
 
 Tombol **Log-Update** di topbar GRC (di kanan **Reset**) menampilkan seluruh riwayat perubahan data. Setiap
 entri ditampilkan berurutan: nama pengguna, waktu perubahan (WIB), lalu rincian
