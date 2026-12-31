@@ -420,3 +420,23 @@ $$;
 
 -- Pastikan PostgREST/Supabase memuat ulang skema setelah perubahan kolom.
 notify pgrst, 'reload schema';
+
+-- ============================================================
+-- 11. REALTIME PROFIL AKUN
+-- ============================================================
+
+do $$
+begin
+  if not exists (
+    select 1
+      from pg_publication_tables
+     where pubname = 'supabase_realtime'
+       and schemaname = 'public'
+       and tablename = 'profiles'
+  ) then
+    alter publication supabase_realtime add table public.profiles;
+  end if;
+end
+$$;
+
+notify pgrst, 'reload schema';

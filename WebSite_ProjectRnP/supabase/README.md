@@ -22,9 +22,12 @@ Integrasi aplikasi sudah aktif:
 5. [`app-access.sql`](app-access.sql) — kolom `access_emira` dan `access_grc`
    untuk otorisasi aplikasi per akun, beserta trigger profil/invite yang
    diperbarui.
+6. [`realtime-profiles.sql`](realtime-profiles.sql) — mendaftarkan tabel
+   `profiles` ke publikasi Supabase Realtime agar perubahan akun, role, status,
+   dan akses langsung terkirim ke e-MIRA dan GRC yang sedang terbuka.
 
-Keduanya idempoten dan tidak perlu dijalankan ulang pada instalasi yang sudah
-berjalan.
+Skrip-skrip tersebut idempoten dan tidak perlu dijalankan ulang pada instalasi
+yang sudah berjalan.
 
 ## Konfigurasi Auth
 
