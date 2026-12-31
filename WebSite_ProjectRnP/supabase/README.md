@@ -25,9 +25,17 @@ Integrasi aplikasi sudah aktif:
 6. [`realtime-profiles.sql`](realtime-profiles.sql) — mendaftarkan tabel
    `profiles` ke publikasi Supabase Realtime agar perubahan akun, role, status,
    dan akses langsung terkirim ke e-MIRA dan GRC yang sedang terbuka.
+7. [`grc-cloud.sql`](grc-cloud.sql) — penyimpanan cloud GRC: tabel
+   `grc_state` (data terkomit + revision), `grc_drafts` (draft per user),
+   `grc_backups` (20 versi sebelumnya), view `grc_public_dashboard` untuk
+   preview tanpa login, RLS, Realtime, RPC submit/restore, dan trigger backup.
+   Jika cloud belum berisi data, localStorage lama akan dipindahkan menjadi
+   draft saat login pertama; user perlu menekan **Submit Perubahan** untuk
+   menjadikannya data resmi. Jika cloud sudah berisi data, data cloud dipakai.
 
-Skrip-skrip tersebut idempoten dan tidak perlu dijalankan ulang pada instalasi
-yang sudah berjalan.
+Skrip-skrip tersebut idempoten. Setelah pembaruan workflow draft/submit/backup,
+jalankan kembali [`grc-cloud.sql`](grc-cloud.sql) agar kolom `revision`,
+`grc_drafts`, `grc_backups`, trigger, dan RPC baru terpasang.
 
 ## Konfigurasi Auth
 
