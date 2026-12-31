@@ -411,6 +411,12 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
 .grc-idle-actions .btn:hover{background:var(--teal)}
 .grc-idle-actions .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
 .grc-idle-actions .btn.ghost:hover{background:var(--soft2)}
+.grc-preview-note{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--muted);font-size:12px;line-height:1.5}
+.grc-preview-table td{vertical-align:top}
+.grc-preview-table .grc-preview-permit-name{min-width:320px;line-height:1.45}
+.grc-preview-table .minibar{vertical-align:middle}
+@media(max-width:720px){.grc-preview-modal .exec-hero{grid-template-columns:1fr}.grc-preview-modal .gauge{margin:0 auto}}
+body.grc-preview-open{overflow:hidden}
 
 
 /* ---------- Change log ---------- */
@@ -485,6 +491,10 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
     <input type="file" id="imp" accept="application/json" style="display:none" onchange="importJSON(event)">
     <button class="tbtn" onclick="resetAll()"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><span data-i18n="tb_reset">Reset</span></button>
     <button type="button" class="tbtn" id="grcLogBtn" onclick="openLogModal()">Log-Update</button>
+    <button type="button" class="tbtn" id="grcDashboardPreviewBtn" onclick="openDashboardPreview()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <span>Preview Dashboard</span>
+    </button>
   </div>
 </div>
 
@@ -660,6 +670,17 @@ body.grc-locked .footer,body.grc-locked .modal,body.grc-locked .toast{visibility
     </div>
   </div>
 </div>
+<div class="modal grc-preview-modal" id="grcDashboardPreviewModal" role="dialog" aria-modal="true" aria-labelledby="grcDashboardPreviewTitle">
+  <div class="mbox" style="max-width:1080px">
+    <div class="mhead">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      <h3 id="grcDashboardPreviewTitle">Preview Dashboard</h3>
+      <span class="x" onclick="closeDashboardPreview()">&times;</span>
+    </div>
+    <div class="mbody" id="grcDashboardPreviewBody"></div>
+  </div>
+</div>
+
 <div class="modal" id="grcIdleModal" role="alertdialog" aria-modal="true" aria-labelledby="grcIdleTitle" aria-describedby="grcIdleText" style="z-index:400">
   <div class="mbox" style="max-width:430px">
     <div class="mhead">
@@ -1736,6 +1757,112 @@ function renderExec(){
   </div>`;
 }
 
+function dashboardPreviewHtml(){
+  const ov=overall(), c=countStatus(), active=activePermits().length;
+  const groups=["A","B","C","D"].map(g=>{
+    const ids=PERMITS.filter(p=>p.grup===g && !isNA(p.id)).map(p=>p.id);
+    const cc={belum:0,berjalan:0,selesai:0};
+    ids.forEach(id=>{ const st=statusOf(id); if(cc[st]!=null) cc[st]++; });
+    const pv=ids.length ? Math.round(ids.map(progress).reduce((x,y)=>x+y,0)/ids.length) : 0;
+    return {g,pv,cc,n:ids.length};
+  });
+  return `
+  <div class="rep-head" style="margin-bottom:14px">
+    <div>
+      <h2>${tlang('Ringkasan Status Perizinan','Permit Status Summary')}</h2>
+      <div class="meta">${T('r_updated')} ${fmtDate(S.meta.updated)} · Green Refinery Cilacap · 6,000 BPD · <span class="badge" style="background:#e8f1f5;color:var(--navy)">${T('ban_jetty')} ${jettyMode()==='sungai'?T('ban_at_sungai'):T('ban_at_laut')}</span> <span class="badge" style="background:#e8f1f5;color:var(--navy)">${esc(productLabel())}</span></div>
+    </div>
+  </div>
+
+  <div class="exec-hero">
+    <div class="card" style="padding:14px">
+      <div class="gauge">${ring(ov,210,20,ringColor(ov))}
+        <div class="center"><div class="big">${ov}%</div><div class="cap">${tlang('Progress Perizinan','Permit Progress')}</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi k0"><div class="n">${active}</div><div class="l">${tlang('Total izin aktif','Active permits')}</div></div>
+        <div class="kpi k1"><div class="n">${c.selesai}</div><div class="l">${T('e_izin_selesai')}</div></div>
+        <div class="kpi k2"><div class="n">${c.berjalan}</div><div class="l">${T('e_berjalan')}</div></div>
+        <div class="kpi k4"><div class="n">${c.belum}</div><div class="l">${T('e_belum')}</div></div>
+      </div>
+      <div class="card" style="padding:14px 16px">
+        ${PHASES.map(ph=>{const pv=phaseProgress(ph.ids);
+          return `<div class="phase-row"><div class="pn" style="width:160px">${phaseName(ph.id)}</div>
+          <div class="pbar"><span style="width:${pv}%;background:${ph.color}"></span></div><div class="pv">${pv}%</div></div>`;}).join("")}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel card">
+    <h3>${T('e_group')}</h3>
+    <div class="grpgrid">
+      ${groups.map(o=>`<div class="gcard">
+        <div class="gh"><span class="grp ${GRPCLS[o.g]}">${o.g}</span><span class="nm">${grpName(o.g)}</span><span class="pv">${o.pv}%</span></div>
+        <div class="pbar"><span style="width:${o.pv}%;background:var(--teal)"></span></div>
+        <div class="gstat"><span><b>${o.cc.selesai}</b> ${T('e_selesai')}</span><span><b>${o.cc.berjalan}</b> ${T('e_berjalan2')}</span><span><b>${o.cc.belum}</b> ${T('e_belum')}</span><span>${T('e_of')} <b>${o.n}</b> ${T('e_izin')}</span></div>
+      </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="panel card">
+    <h3>${tlang('Progress per Izin','Progress per Permit')}</h3>
+    <div style="overflow-x:auto">
+      <table class="rt grc-preview-table">
+        <thead><tr>
+          <th>${tlang('No.','No.')}</th>
+          <th>${tlang('Nama Izin','Permit Name')}</th>
+          <th>${tlang('Kelompok','Group')}</th>
+          <th>${tlang('Status','Status')}</th>
+          <th>${tlang('Progress','Progress')}</th>
+        </tr></thead>
+        <tbody>
+          ${activePermits().slice().sort((a,b)=>(ORDER[a.id]||999)-(ORDER[b.id]||999)).map(p=>{
+            const pct=progress(p.id);
+            return `<tr>
+              <td><b>${esc(p.id)}</b></td>
+              <td class="grc-preview-permit-name">${esc(EP(p.id).judul)}</td>
+              <td><span class="grp ${GRPCLS[p.grup]}">${esc(p.grup)}</span> ${esc(grpName(p.grup))}</td>
+              <td><span class="badge st-${statusOf(p.id)}">${esc(stLabel(statusOf(p.id)))}</span></td>
+              <td><span class="minibar"><span style="width:${pct}%"></span></span> <b>${pct}%</b></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grc-preview-note"><b>${tlang('Mode preview','Preview mode')}</b> — ${tlang('Hanya nama izin, status, dan persentase yang ditampilkan. Checklist, tindak lanjut, dan tombol pengubahan tidak tersedia di preview ini.','Only permit names, status, and percentages are shown. Checklists, follow-ups, and editing controls are not available in this preview.')}</div>
+  <div style="text-align:right;margin-top:12px">
+    <button type="button" class="btn ghost" onclick="closeDashboardPreview()">${tlang('Tutup Preview','Close Preview')}</button>
+  </div>`;
+}
+
+function renderDashboardPreview(){
+  const body=document.getElementById('grcDashboardPreviewBody');
+  if(body) body.innerHTML=dashboardPreviewHtml();
+}
+
+function setDashboardPreviewInert(inert){
+  document.querySelectorAll('body > .topbar, body > .tabs, body > .wrap, body > .footer').forEach((element) => {
+    element.inert = Boolean(inert);
+  });
+}
+
+function openDashboardPreview(){
+  renderDashboardPreview();
+  document.getElementById('grcDashboardPreviewModal')?.classList.add('show');
+  document.body.classList.add('grc-preview-open');
+  setDashboardPreviewInert(true);
+}
+
+function closeDashboardPreview(){
+  document.getElementById('grcDashboardPreviewModal')?.classList.remove('show');
+  document.body.classList.remove('grc-preview-open');
+  setDashboardPreviewInert(false);
+}
+
 function timeline(){
   const items=PERMITS.filter(p=>!isNA(p.id)).map(p=>({id:p.id,judul:EP(p.id).judul,d:parseDate(EP(p.id).terbit),terbit:EP(p.id).terbit})).filter(x=>x.d);
   const minY=2026,maxY=2029.99;
@@ -2255,6 +2382,8 @@ renderTrack();
   let idleWarningOpen = false;
   let idleLoggingOut = false;
   let idleListenersBound = false;
+  let profileChannel = null;
+  let profileLogoutPending = false;
 
   try {
     authClient = window.supabase?.createClient
@@ -2463,12 +2592,14 @@ renderTrack();
 
   function showGate(message) {
     stopIdleWatcher();
+    unsubscribeProfileChanges();
     document.body.classList.add('grc-locked');
     if (gate) gate.hidden = false;
     if (userBox) userBox.hidden = true;
     if (settingsBtn) settingsBtn.hidden = true;
     settingsModal?.classList.remove('show');
     document.getElementById('grcLogModal')?.classList.remove('show');
+    closeDashboardPreview();
     document.getElementById('grcIdleModal')?.classList.remove('show');
     window.grcCurrentUser = null;
     showAlert(message || '');
@@ -2487,7 +2618,7 @@ renderTrack();
     return data;
   }
 
-  function applyUser(profile) {
+  function syncUserChrome(profile) {
     authUser = profile;
     window.grcCurrentUser = {
       id: profile.id,
@@ -2495,7 +2626,6 @@ renderTrack();
       name: profile.name || profile.username || '',
       role: profile.role || 'user'
     };
-    hideGate();
     if (userBox) userBox.hidden = false;
     if (userName) {
       userName.textContent = profile.name || profile.username;
@@ -2512,7 +2642,61 @@ renderTrack();
     if (manageUnavailable) manageUnavailable.hidden = !(canManage && profile.access_emira === false);
     if (typeof setReporter === 'function') setReporter(profile.name || profile.username || '');
     if (typeof syncReporterInput === 'function') syncReporterInput();
+  }
+
+  function applyUser(profile) {
+    syncUserChrome(profile);
+    profileLogoutPending = false;
+    hideGate();
     startIdleWatcher();
+    subscribeProfileChanges();
+  }
+
+  function subscribeProfileChanges() {
+    if (!authClient || !authUser || profileChannel) return;
+    profileChannel = authClient
+      .channel(`grc-profiles-${authUser.id}`)
+      .on('postgres_changes', {
+        event: '*',
+        schema: 'public',
+        table: 'profiles'
+      }, (payload) => {
+        handleProfileChange(payload);
+      })
+      .subscribe();
+  }
+
+  function unsubscribeProfileChanges() {
+    if (!profileChannel) return;
+    try { authClient?.removeChannel(profileChannel); } catch (error) { /* abaikan */ }
+    profileChannel = null;
+  }
+
+  function queueProfileLogout(reason) {
+    if (profileLogoutPending) return;
+    profileLogoutPending = true;
+    window.setTimeout(() => { window.grcLogout(reason); }, 0);
+  }
+
+  function handleProfileChange(payload) {
+    if (!authUser || !payload) return;
+    if (payload.eventType === 'DELETE') {
+      if (payload.old?.id === authUser.id) {
+        queueProfileLogout('Akun Anda telah dihapus oleh Admin.');
+      }
+      return;
+    }
+    const row = payload.new;
+    if (!row || row.id !== authUser.id) return;
+    if (row.status !== 'active') {
+      queueProfileLogout('Akun Anda telah dinonaktifkan oleh Admin.');
+      return;
+    }
+    if (row.access_grc === false) {
+      queueProfileLogout('Akses Anda ke Tracking Perizinan telah dicabut.');
+      return;
+    }
+    syncUserChrome(row);
   }
 
   async function login(event) {
