@@ -10363,6 +10363,8 @@ let cloudSaveTimer = null;
 let cloudSaveInFlight = false;
 let cloudLastUpdated = 0;
 let cloudChannel = null;
+let profileChannel = null;
+let profileLogoutPending = false;
 
 /* =========================================================
    3. UTILITAS
@@ -17223,6 +17225,72 @@ async function flushCloudState(force = false) {
   }
 }
 
+function subscribeProfileChanges() {
+  if (!cloud || profileChannel || !currentUser) return;
+  profileLogoutPending = false;
+  profileChannel = cloud
+    .channel('emira-profiles')
+    .on('postgres_changes', {
+      event: '*',
+      schema: 'public',
+      table: 'profiles'
+    }, (payload) => {
+      handleProfileRealtime(payload);
+    })
+    .subscribe();
+}
+
+function queueProfileLogout(reason) {
+  if (profileLogoutPending) return;
+  profileLogoutPending = true;
+  window.setTimeout(() => { logout(reason); }, 0);
+}
+
+function handleProfileRealtime(payload) {
+  if (!payload) return;
+  const eventType = payload.eventType;
+  const oldId = payload.old?.id;
+  if (eventType === 'DELETE') {
+    if (!oldId) return;
+    appUsers = appUsers.filter((user) => user.id !== oldId);
+    if (currentUser?.id === oldId) {
+      queueProfileLogout('Akun Anda telah dihapus oleh Admin.');
+      return;
+    }
+    renderUsers();
+    return;
+  }
+
+  const profile = mapProfileRow(payload.new);
+  if (!profile) return;
+  const exists = appUsers.some((user) => user.id === profile.id);
+  appUsers = exists
+    ? appUsers.map((user) => (user.id === profile.id ? profile : user))
+    : [...appUsers, profile];
+
+  if (currentUser?.id === profile.id) {
+    const previous = currentUser;
+    currentUser = profile;
+    if (profile.status !== 'active') {
+      queueProfileLogout('Akun Anda telah dinonaktifkan oleh Admin.');
+      return;
+    }
+    if (profile.accessEmira === false) {
+      queueProfileLogout('Akses e-MIRA untuk akun Anda telah dicabut.');
+      return;
+    }
+    updateAdminDisplay();
+    applyRolePermissions();
+    if (previous.role !== profile.role) {
+      showToast('Role akun diperbarui', `Role Anda sekarang ${roleLabel(profile.role)}.`, 'info');
+    }
+    renderUsers();
+    return;
+  }
+
+  renderUsers();
+}
+
 function subscribeCloudState() {
   if (!cloud || cloudChannel) return;
   cloudChannel = cloud
@@ -17323,6 +17391,10 @@ function teardownCloudSync() {
   if (cloudChannel) {
     try { cloud.removeChannel(cloudChannel); } catch (error) { /* abaikan */ }
     cloudChannel = null;
+  }
+  if (profileChannel) {
+    try { cloud.removeChannel(profileChannel); } catch (error) { /* abaikan */ }
+    profileChannel = null;
   }
 }
 
@@ -17821,6 +17893,7 @@ async function logout(reason = 'Anda telah keluar dari e-MIRA.') {
 }
 
 async function startApp() {
+  profileLogoutPending = false;
   if (!appStarted) {
     appStarted = true;
     initialize();
@@ -17837,6 +17910,7 @@ async function startApp() {
   applyRolePermissions();
   applyRoute();
   startIdleWatcher();
+  subscribeProfileChanges();
 }
 
 function loadHomePageUrl() {
